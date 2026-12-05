@@ -75,7 +75,7 @@ input,textarea,select{width:100%;background:var(--field);border:1px solid var(--
 <div id="dplain"><div id="dclassMeta" class="hidden" style="margin:6px 0 14px;padding:10px 12px;background:var(--field);border:1px solid var(--line);border-radius:10px"><div class="small" id="dclassInfo" style="color:var(--accent)"></div></div><div id="dbodyplain" class="serif-note"></div></div>
 <p id="dtags" class="small"></p><div class="actions"><button class="btn" id="favorite">☆ 즐겨찾기</button><button class="btn primary" id="savepng">사진(PNG) 저장</button><button class="btn" id="savepdf">PDF 저장</button><button class="btn" id="edit">수정</button><button class="btn danger" id="delete">삭제</button></div><div id="detailmsg" class="small" style="margin-top:10px"></div></div></section>
 </div>
-<footer class="sitefoot">v1.1.9</footer>
+<footer class="sitefoot">v1.1.10</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -323,7 +323,7 @@ function pdfThemeOf(cat){
   return {pageBg:[253,251,247],bg:"#fdfbf7",secBg:"#f6f0e4",accent:"#8a6f52",line:"#e7decb",title:"#2f2113",text:"#37312b",muted:"#8b7350",coverBg:"linear-gradient(155deg,#fdfbf7 0%,#f6efe2 100%)",topBar:""};
 }
 
-function coverBlock(list,layout,pt){
+function coverBlock(list,layout,pt,ordered){
   const dates=list.map(x=>x.date).filter(Boolean).sort();
   const from=dates[0]||"",to=dates[dates.length-1]||"";
   const bg=pt?pt.coverBg:"linear-gradient(155deg,#fcf7ee 0%,#f6ecdb 60%,#f1e4cf 100%)";
@@ -331,7 +331,7 @@ function coverBlock(list,layout,pt){
   const row=(k,v)=>`<div style="margin:9px 0"><span style="display:inline-block;width:170px;font-family:${SANS};font-size:12.5px;letter-spacing:.18em;color:${accent}">${k}</span><span style="font-size:18px;color:${title}">${v}</span></div>`;
   const toc=(layout||[]).map((g,i)=>`<div style="display:flex;align-items:baseline;gap:14px;padding:11px 0;border-bottom:1px solid ${line}"><span style="font-family:${SANS};font-size:11px;letter-spacing:.24em;color:${muted};width:34px">${String(i+1).padStart(2,"0")}</span><span style="font-size:21px;color:${title};flex:1">${esc(g.cat)}</span><span style="font-family:${SANS};font-size:13px;color:${muted};margin-right:16px">${g.n}편</span><span style="font-family:${SANS};font-size:12.5px;color:${muted};letter-spacing:.06em;width:54px;text-align:right">${g.start}쪽</span></div>`).join("");
   const titlesHtml=pt?(()=>{
-    const sorted=list.slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
+    const sorted=(ordered&&ordered.length?ordered:list).slice();
     const shown=sorted.slice(0,18);
     const itemsHtml=shown.map((x,i)=>`<div style="display:flex;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px dashed ${line}"><span style="font-family:${SANS};font-size:10.5px;letter-spacing:.16em;color:${muted};width:28px">${String(i+1).padStart(2,"0")}</span><span style="font-size:15.5px;color:${title};flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.title||"제목 없음")}</span><span style="font-family:${SANS};font-size:11px;color:${muted};letter-spacing:.06em">${esc(dateDot(x.date))}</span></div>`).join("");
     const extra=sorted.length>18?`<div style="margin-top:8px;font-family:${SANS};font-size:11.5px;color:${muted}">외 ${sorted.length-18}편</div>`:"";
@@ -597,7 +597,7 @@ async function exportPDFList(list,fileName,busyMsg,doneMsg,btn){
       for(let i=1;i<g.items.length;i++) await addBlock(docBlock(g.items[i],i+1,g.items.length,pt),false);
       layout.push({cat:secLabel(g),n:g.items.length,start:first.start+1});
     }
-    const coverCanvas=await renderNode(coverBlock(list,layout,pt),EXPORT_WIDTH);
+    const coverCanvas=await renderNode(coverBlock(list,layout,pt,groups.length===1?groups[0].items:null),EXPORT_WIDTH);
     pdf.insertPage(1);pdf.setPage(1);paintPage();
     let cw=W,ch=coverCanvas.height*cw/coverCanvas.width;
     if(ch>pageH-M*2){cw=cw*(pageH-M*2)/ch;ch=pageH-M*2}
