@@ -70,7 +70,7 @@ input,textarea,select{width:100%;background:var(--field);border:1px solid var(--
 <div id="dplain"><div id="dbodyplain" class="serif-note"></div></div>
 <p id="dtags" class="small"></p><div class="actions"><button class="btn" id="favorite">☆ 즐겨찾기</button><button class="btn primary" id="savepng">사진(PNG) 저장</button><button class="btn" id="savepdf">PDF 저장</button><button class="btn" id="edit">수정</button><button class="btn danger" id="delete">삭제</button></div><div id="detailmsg" class="small" style="margin-top:10px"></div></div></section>
 </div>
-<footer class="sitefoot">v1.0.8</footer>
+<footer class="sitefoot">v1.0.9</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -381,6 +381,23 @@ async function exportPDFList(list,fileName,busyMsg,doneMsg,btn){
     const order=cats.slice();
     list.forEach(x=>{if(order.indexOf(x.category)<0)order.push(x.category)});
     const groups=order.map(c=>({cat:c,items:list.filter(x=>x.category===c).sort((a,b)=>{const d=String(a.date||"").localeCompare(String(b.date||""));if(d)return d;const ta=Date.parse(a.created_at||"")||0,tb=Date.parse(b.created_at||"")||0;if(ta!==tb)return ta-tb;return String(a.id||"").localeCompare(String(b.id||""))})})).filter(g=>g.items.length);
+    const findSafeCut=(c,start,maxPx)=>{
+      if(start+maxPx>=c.height)return maxPx;
+      try{
+        const ctx=c.getContext("2d",{willReadFrequently:true});
+        const x0=Math.min(c.width-1,Math.round(c.width*0.07));
+        const x1=Math.max(x0+1,Math.round(c.width*0.93));
+        const w=x1-x0,minScan=Math.max(24,Math.floor(maxPx*0.45)),scanH=maxPx-minScan+1;
+        if(scanH<8)return maxPx;
+        const data=ctx.getImageData(x0,start+minScan,w,scanH).data;
+        const isClean=row=>{const base=row*w*4;for(let x=0;x<w;x+=2){const i=base+x*4;if(data[i]<220||data[i+1]<220||data[i+2]<212)return false}return true};
+        let run=0;
+        for(let r=scanH-1;r>=0;r--){if(isClean(r)){run++;if(run>=6)return minScan+r+3}else run=0}
+        run=0;
+        for(let r=scanH-1;r>=0;r--){if(isClean(r)){run++;if(run>=2)return minScan+r+1}else run=0}
+      }catch(e){}
+      return maxPx;
+    };
     const addBlock=async(html,newPage)=>{
       const canvas=await renderNode(html,EXPORT_WIDTH);
       const wmm=W,hmm=canvas.height*wmm/canvas.width;
@@ -397,7 +414,8 @@ async function exportPDFList(list,fileName,busyMsg,doneMsg,btn){
         while(left>0){
           if(limit-y<15){pdf.addPage();y=M}
           const avail=Math.max(15,limit-y);
-          const px=Math.min(left,Math.max(1,Math.floor(avail*canvas.width/wmm)));
+          const maxPx=Math.min(left,Math.max(1,Math.floor(avail*canvas.width/wmm)));
+          const px=left<=maxPx?left:findSafeCut(canvas,taken,maxPx);
           const part=document.createElement("canvas");part.width=canvas.width;part.height=px;
           part.getContext("2d").drawImage(canvas,0,taken,canvas.width,px,0,0,canvas.width,px);
           const ph=px*wmm/canvas.width;
