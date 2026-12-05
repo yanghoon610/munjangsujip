@@ -75,7 +75,7 @@ input,textarea,select{width:100%;background:var(--field);border:1px solid var(--
 <div id="dplain"><div id="dclassMeta" class="hidden" style="margin:6px 0 14px;padding:10px 12px;background:var(--field);border:1px solid var(--line);border-radius:10px"><div class="small" id="dclassInfo" style="color:var(--accent)"></div></div><div id="dbodyplain" class="serif-note"></div></div>
 <p id="dtags" class="small"></p><div class="actions"><button class="btn" id="favorite">☆ 즐겨찾기</button><button class="btn primary" id="savepng">사진(PNG) 저장</button><button class="btn" id="savepdf">PDF 저장</button><button class="btn" id="edit">수정</button><button class="btn danger" id="delete">삭제</button></div><div id="detailmsg" class="small" style="margin-top:10px"></div></div></section>
 </div>
-<footer class="sitefoot">v1.1.10</footer>
+<footer class="sitefoot">v1.1.11</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -264,29 +264,29 @@ function essayCard(x){
 
 function researchCard(x){
   const meta=[x.lesson?`과목: ${x.lesson}`:"",x.tags?`출처: ${x.tags}`:""].filter(Boolean).join("  ·  ");
-  return `<div style="width:1080px;background:#ffffff;font-family:${SERIF};color:#25313d">
-    <div style="display:flex;justify-content:space-between;align-items:center;background:#2b3a4c;padding:26px 44px;font-family:${SANS};font-size:12px;font-weight:700;letter-spacing:.24em;color:#e8eef5"><span>자료조사${x.book?" · "+esc(x.book):" · RESEARCH"}</span><span style="letter-spacing:.14em;font-weight:500;color:#c3d2e0">${esc(dateDot(x.date))}</span></div>
+  return `<div style="width:1080px;background:#faf6ee;font-family:${SERIF};color:#382f27">
+    <div style="display:flex;justify-content:space-between;align-items:center;background:#5e493a;padding:26px 44px;font-family:${SANS};font-size:12px;font-weight:700;letter-spacing:.24em;color:#f5ede0"><span>자료조사${x.book?" · "+esc(x.book):" · RESEARCH"}</span><span style="letter-spacing:.14em;font-weight:500;color:#dfd0bd">${esc(dateDot(x.date))}</span></div>
     <div style="padding:64px 88px 56px">
-      <h1 style="margin:0;font-size:42px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:#1f2b38">${esc(x.title||"제목 없음")}</h1>
-      ${meta?`<div style="margin-top:14px;font-family:${SANS};font-size:14px;color:#5d748b">${esc(meta)}</div>`:""}
-      <div style="margin-top:24px;height:2px;width:64px;background:#2b3a4c"></div>
-      <div style="margin-top:32px;font-size:20px;line-height:2;color:#33414f;white-space:pre-wrap">${esc(x.content||"")}</div>
-      ${watermark("#dde4ec","#8ea0b4")}
+      <h1 style="margin:0;font-size:42px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:#2c2219">${esc(x.title||"제목 없음")}</h1>
+      ${meta?`<div style="margin-top:14px;font-family:${SANS};font-size:14px;color:#7a6652">${esc(meta)}</div>`:""}
+      <div style="margin-top:24px;height:2px;width:64px;background:#8a6b4e"></div>
+      <div style="margin-top:32px;font-size:20px;line-height:2;color:#3d332a;white-space:pre-wrap">${esc(x.content||"")}</div>
+      ${watermark("#e2d7c5","#9c8772")}
     </div></div>`
 }
 
 function classCard(x){
   const head=x.book?`${x.book} 수업요약`:"수업요약";
-  const prof=x.tags?` <span style="font-size:24px;font-weight:500;color:#587a92">- ${esc(x.tags)}</span>`:"";
-  return `<div style="width:1080px;background:#f6f8fa;font-family:${SERIF};color:#2f3a43">
-    <div style="height:12px;background:linear-gradient(90deg,#3f6d8f,#7ba7bf)"></div>
+  const prof=x.tags?` <span style="font-size:24px;font-weight:500;color:#7a8a73">- ${esc(x.tags)}</span>`:"";
+  return `<div style="width:1080px;background:#fbf7ef;font-family:${SERIF};color:#34322b">
+    <div style="height:10px;background:linear-gradient(90deg,#6b8267,#a6b89d)"></div>
     <div style="padding:72px 92px 54px">
-      <div style="font-family:${SANS};font-size:14px;font-weight:700;letter-spacing:.16em;color:#3f6d8f">${esc(head)}</div>
-      <div style="margin-top:6px;font-family:${SANS};font-size:13px;letter-spacing:.12em;font-weight:500;color:#7d95a8">${esc(dateDot(x.date))}</div>
-      <h1 style="margin:14px 0 0;font-size:40px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:#22303b">${esc(x.title||"제목 없음")}${prof}</h1>
-      <div style="margin-top:20px;width:58px;height:3px;background:#3f6d8f"></div>
-      <div style="margin-top:28px;padding:30px 34px;background:#ffffff;border:1px solid #dde6ec;border-left:4px solid #7ba7bf;border-radius:4px;font-family:${SANS};font-weight:400;font-size:19px;line-height:2;color:#2f3a43;white-space:pre-wrap">${esc(x.content||"")}</div>
-      ${watermark("#dbe4ea","#8ea1ae")}
+      <div style="font-family:${SANS};font-size:14px;font-weight:700;letter-spacing:.16em;color:#5f745c">${esc(head)}</div>
+      <div style="margin-top:6px;font-family:${SANS};font-size:13px;letter-spacing:.12em;font-weight:500;color:#8c8778">${esc(dateDot(x.date))}</div>
+      <h1 style="margin:14px 0 0;font-size:40px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:#2b2a22">${esc(x.title||"제목 없음")}${prof}</h1>
+      <div style="margin-top:20px;width:58px;height:3px;background:#6b8267"></div>
+      <div style="margin-top:28px;padding:30px 34px;background:#fffdf8;border:1px solid #e6dfd0;border-left:4px solid #8ea386;border-radius:4px;font-family:${SANS};font-weight:400;font-size:19px;line-height:2;color:#37352e;white-space:pre-wrap">${esc(x.content||"")}</div>
+      ${watermark("#e4dccb","#9c9483")}
     </div></div>`
 }
 
@@ -318,8 +318,8 @@ function pdfThemeOf(cat){
   if(c==="일기")return {pageBg:[247,241,227],bg:"#f7f1e3",secBg:"#efe6d1",accent:"#8f7455",line:"#ddd1ba",title:"#2f2113",text:"#3c3229",muted:"#8f7455",coverBg:"linear-gradient(155deg,#faf5e8 0%,#f4ead3 100%)",topBar:""};
   if(c==="에세이")return {pageBg:[250,248,244],bg:"#faf8f4",secBg:"#f3efe6",accent:"#b09168",line:"#e5decb",title:"#26211c",text:"#37312b",muted:"#94887a",coverBg:"linear-gradient(155deg,#fcfbf8 0%,#f5f0e5 100%)",topBar:""};
   if(c==="성경묵상")return {pageBg:[248,242,228],bg:"#f8f2e4",secBg:"#f2e8d2",accent:"#a8844c",line:"#dfd2b8",title:"#2f2113",text:"#3a2f22",muted:"#8f7549",coverBg:"linear-gradient(155deg,#fcf7ee 0%,#f4ead3 100%)",topBar:""};
-  if(c==="자료조사")return {pageBg:[244,247,250],bg:"#f4f7fa",secBg:"#eaf0f6",accent:"#2b3a4c",line:"#d6e0ea",title:"#1f2b38",text:"#33414f",muted:"#5d748b",coverBg:"linear-gradient(155deg,#f8fafc 0%,#ebf1f7 100%)",topBar:"background:#2b3a4c;height:10px"};
-  if(c==="수업요약")return {pageBg:[246,248,250],bg:"#f6f8fa",secBg:"#ebf1f6",accent:"#3f6d8f",line:"#d6e2ec",title:"#24303a",text:"#33404b",muted:"#668399",coverBg:"linear-gradient(155deg,#f9fbfc 0%,#ecf2f7 100%)",topBar:"background:linear-gradient(90deg,#3f6d8f,#7ba7bf);height:10px"};
+  if(c==="자료조사")return {pageBg:[250,246,238],bg:"#faf6ee",secBg:"#f2eadc",accent:"#6b5340",line:"#e2d7c5",title:"#2c2219",text:"#3d332a",muted:"#8c7660",coverBg:"linear-gradient(155deg,#fcf9f2 0%,#f3ebdc 100%)",topBar:"background:#5e493a;height:8px"};
+  if(c==="수업요약")return {pageBg:[251,247,239],bg:"#fbf7ef",secBg:"#f2ece0",accent:"#5f745c",line:"#e2dac9",title:"#2b2a22",text:"#37352e",muted:"#878273",coverBg:"linear-gradient(155deg,#fdfbf6 0%,#f2ece0 100%)",topBar:"background:linear-gradient(90deg,#6b8267,#a6b89d);height:8px"};
   return {pageBg:[253,251,247],bg:"#fdfbf7",secBg:"#f6f0e4",accent:"#8a6f52",line:"#e7decb",title:"#2f2113",text:"#37312b",muted:"#8b7350",coverBg:"linear-gradient(155deg,#fdfbf7 0%,#f6efe2 100%)",topBar:""};
 }
 
@@ -397,7 +397,7 @@ function docBlock(x,i,total,pt){
     <div style="margin-top:14px;height:1px;background:${line}"></div>
     ${body}
     ${(cl||rs)?"":tagRow(x.tags,muted,pt?pt.secBg:"#f1ebdf")}
-    <div style="margin-top:18px;display:flex;justify-content:space-between;font-family:${SANS};font-size:10.5px;letter-spacing:.26em;color:${muted}"><span>문장수집.</span><span>${total>1?`${i} / ${total}`:"MUNJANGSUZIP"}</span></div>
+    <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:baseline;font-family:${SANS};font-size:10.5px;letter-spacing:.26em;color:${muted}"><span>${i===total?"문장수집.":""}</span><span>${total>1?`${i} / ${total}`:"MUNJANGSUZIP"}</span></div>
   </div>`
 }
 
