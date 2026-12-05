@@ -75,7 +75,7 @@ input,textarea,select{width:100%;background:var(--field);border:1px solid var(--
 <div id="dplain"><div id="dclassMeta" class="hidden" style="margin:6px 0 14px;padding:10px 12px;background:var(--field);border:1px solid var(--line);border-radius:10px"><div class="small" id="dclassInfo" style="color:var(--accent)"></div></div><div id="dbodyplain" class="serif-note"></div></div>
 <p id="dtags" class="small"></p><div class="actions"><button class="btn" id="favorite">☆ 즐겨찾기</button><button class="btn primary" id="savepng">사진(PNG) 저장</button><button class="btn" id="savepdf">PDF 저장</button><button class="btn" id="edit">수정</button><button class="btn danger" id="delete">삭제</button></div><div id="detailmsg" class="small" style="margin-top:10px"></div></div></section>
 </div>
-<footer class="sitefoot">v1.1.7</footer>
+<footer class="sitefoot">v1.1.8</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -313,26 +313,39 @@ function designCard(x){
   return signatureCard(x);
 }
 
-function coverBlock(list,layout){
+function pdfThemeOf(cat){
+  const c=normCat(cat);
+  if(c==="일기")return {pageBg:[247,241,227],bg:"#f7f1e3",secBg:"#efe6d1",accent:"#8f7455",line:"#ddd1ba",title:"#2f2113",text:"#3c3229",muted:"#8f7455",coverBg:"linear-gradient(155deg,#faf5e8 0%,#f4ead3 100%)",topBar:""};
+  if(c==="에세이")return {pageBg:[250,248,244],bg:"#faf8f4",secBg:"#f3efe6",accent:"#b09168",line:"#e5decb",title:"#26211c",text:"#37312b",muted:"#94887a",coverBg:"linear-gradient(155deg,#fcfbf8 0%,#f5f0e5 100%)",topBar:""};
+  if(c==="성경묵상")return {pageBg:[248,242,228],bg:"#f8f2e4",secBg:"#f2e8d2",accent:"#a8844c",line:"#dfd2b8",title:"#2f2113",text:"#3a2f22",muted:"#8f7549",coverBg:"linear-gradient(155deg,#fcf7ee 0%,#f4ead3 100%)",topBar:""};
+  if(c==="자료조사")return {pageBg:[244,247,250],bg:"#f4f7fa",secBg:"#eaf0f6",accent:"#2b3a4c",line:"#d6e0ea",title:"#1f2b38",text:"#33414f",muted:"#5d748b",coverBg:"linear-gradient(155deg,#f8fafc 0%,#ebf1f7 100%)",topBar:"background:#2b3a4c;height:10px"};
+  if(c==="수업요약")return {pageBg:[246,248,250],bg:"#f6f8fa",secBg:"#ebf1f6",accent:"#3f6d8f",line:"#d6e2ec",title:"#24303a",text:"#33404b",muted:"#668399",coverBg:"linear-gradient(155deg,#f9fbfc 0%,#ecf2f7 100%)",topBar:"background:linear-gradient(90deg,#3f6d8f,#7ba7bf);height:10px"};
+  return {pageBg:[253,251,247],bg:"#fdfbf7",secBg:"#f6f0e4",accent:"#8a6f52",line:"#e7decb",title:"#2f2113",text:"#37312b",muted:"#8b7350",coverBg:"linear-gradient(155deg,#fdfbf7 0%,#f6efe2 100%)",topBar:""};
+}
+
+function coverBlock(list,layout,pt){
   const dates=list.map(x=>x.date).filter(Boolean).sort();
   const from=dates[0]||"",to=dates[dates.length-1]||"";
-  const row=(k,v)=>`<div style="margin:9px 0"><span style="display:inline-block;width:170px;font-family:${SANS};font-size:12.5px;letter-spacing:.18em;color:#a5824d">${k}</span><span style="font-size:18px;color:#4a3a27">${v}</span></div>`;
-  const toc=(layout||[]).map((g,i)=>`<div style="display:flex;align-items:baseline;gap:14px;padding:11px 0;border-bottom:1px solid #eadfc9"><span style="font-family:${SANS};font-size:11px;letter-spacing:.24em;color:#b59a72;width:34px">${String(i+1).padStart(2,"0")}</span><span style="font-size:21px;color:#3a2b1c;flex:1">${esc(g.cat)}</span><span style="font-family:${SANS};font-size:13px;color:#8b7350;margin-right:16px">${g.n}편</span><span style="font-family:${SANS};font-size:12.5px;color:#8b7350;letter-spacing:.06em;width:54px;text-align:right">${g.start}쪽</span></div>`).join("");
-  return `<div style="width:1080px;box-sizing:border-box;padding:118px 100px 92px;background:linear-gradient(155deg,#fcf7ee 0%,#f6ecdb 60%,#f1e4cf 100%);font-family:${SERIF};color:#3a2b1c;position:relative">
-    <div style="position:absolute;top:30px;left:30px;right:30px;bottom:30px;border:1px solid #ddc9a4;border-radius:8px"></div>
+  const bg=pt?pt.coverBg:"linear-gradient(155deg,#fcf7ee 0%,#f6ecdb 60%,#f1e4cf 100%)";
+  const accent=pt?pt.accent:"#a5824d",line=pt?pt.line:"#d6c09a",title=pt?pt.title:"#2f2113",muted=pt?pt.muted:"#8b7350";
+  const row=(k,v)=>`<div style="margin:9px 0"><span style="display:inline-block;width:170px;font-family:${SANS};font-size:12.5px;letter-spacing:.18em;color:${accent}">${k}</span><span style="font-size:18px;color:${title}">${v}</span></div>`;
+  const toc=(layout||[]).map((g,i)=>`<div style="display:flex;align-items:baseline;gap:14px;padding:11px 0;border-bottom:1px solid ${line}"><span style="font-family:${SANS};font-size:11px;letter-spacing:.24em;color:${muted};width:34px">${String(i+1).padStart(2,"0")}</span><span style="font-size:21px;color:${title};flex:1">${esc(g.cat)}</span><span style="font-family:${SANS};font-size:13px;color:${muted};margin-right:16px">${g.n}편</span><span style="font-family:${SANS};font-size:12.5px;color:${muted};letter-spacing:.06em;width:54px;text-align:right">${g.start}쪽</span></div>`).join("");
+  return `<div style="width:1080px;box-sizing:border-box;padding:118px 100px 92px;background:${bg};font-family:${SERIF};color:${title};position:relative">
+    ${pt&&pt.topBar?`<div style="position:absolute;top:0;left:0;right:0;${pt.topBar}"></div>`:""}
+    <div style="position:absolute;top:30px;left:30px;right:30px;bottom:30px;border:1px solid ${line};border-radius:8px"></div>
     <div style="position:relative;padding:8px;min-height:1360px;display:flex;flex-direction:column">
-      <div style="font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.5em;color:#a5824d">MY PERSONAL LIBRARY</div>
-      <div style="font-size:104px;font-weight:700;letter-spacing:-.07em;line-height:1.06;margin-top:24px;color:#2f2113">문장수집.</div>
-      <div style="font-size:26px;color:#7f6748;margin-top:8px;letter-spacing:.02em">내 기록 모음</div>
-      <div style="margin:46px 0 22px;height:1px;background:#d6c09a"></div>
+      <div style="font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.5em;color:${accent}">MY PERSONAL LIBRARY</div>
+      <div style="font-size:104px;font-weight:700;letter-spacing:-.07em;line-height:1.06;margin-top:24px;color:${title}">문장수집.</div>
+      <div style="font-size:26px;color:${muted};margin-top:8px;letter-spacing:.02em">${pt?esc(layout[0]?layout[0].cat:"내 기록 모음"):"내 기록 모음"}</div>
+      <div style="margin:46px 0 22px;height:1px;background:${line}"></div>
       ${row("총 기록",list.length+"건")}
       ${row("기간",from?dateDot(from)+" – "+dateDot(to):"-")}
       ${row("내보낸 날짜",dateDot(today()))}
-      <div style="margin-top:44px;font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.34em;color:#a5824d">차례 · CONTENTS</div>
+      <div style="margin-top:44px;font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.34em;color:${accent}">차례 · CONTENTS</div>
       <div style="margin-top:6px">${toc}</div>
       <div style="flex:1"></div>
-      <div style="margin-top:40px;font-size:17px;color:#8b7350;letter-spacing:.03em">생각이 머무는 곳, 문장이 쌓이는 곳.</div>
-      <div style="margin-top:40px;padding-top:18px;border-top:1px solid #ddc9a4;display:flex;justify-content:space-between;font-family:${SANS};font-size:11px;letter-spacing:.28em;color:#a08a6a"><span>문장수집.</span><span>MUNJANGSUJIP.NETLIFY.APP</span></div>
+      <div style="margin-top:40px;font-size:17px;color:${muted};letter-spacing:.03em">생각이 머무는 곳, 문장이 쌓이는 곳.</div>
+      <div style="margin-top:40px;padding-top:18px;border-top:1px solid ${line};display:flex;justify-content:space-between;font-family:${SANS};font-size:11px;letter-spacing:.28em;color:${muted}"><span>문장수집.</span><span>YANGHOON610.GITHUB.IO/MUNJANGSUJIP</span></div>
     </div></div>`
 }
 
@@ -347,36 +360,39 @@ function secLabel(g){
   }
   return g.cat;
 }
-function sectionBlock(g,n){
+function sectionBlock(g,n,pt){
   const secTitle=secLabel(g);
   const fsize=secTitle.length>8?"44px":"64px";
-  return `<div style="width:1080px;box-sizing:border-box;padding:64px 92px 34px;background:#f9f4e9;font-family:${SERIF};color:#3a2b1c">
+  const bg=pt?pt.secBg:"#f9f4e9",accent=pt?pt.accent:"#b09a76",title=pt?pt.title:"#2f2113",line=pt?pt.line:"#d6c09a";
+  return `<div style="width:1080px;box-sizing:border-box;padding:64px 92px 34px;background:${bg};font-family:${SERIF};color:${title};position:relative">
+    ${pt&&pt.topBar?`<div style="position:absolute;top:0;left:0;right:0;${pt.topBar}"></div>`:""}
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px">
       <div>
-        <div style="font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.4em;color:#b09a76">SECTION ${String(n).padStart(2,"0")}</div>
-        <div style="font-size:${fsize};font-weight:700;letter-spacing:-.04em;line-height:1.2;margin-top:10px;color:#2f2113">${esc(secTitle)}</div>
+        <div style="font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.4em;color:${accent}">SECTION ${String(n).padStart(2,"0")}</div>
+        <div style="font-size:${fsize};font-weight:700;letter-spacing:-.04em;line-height:1.2;margin-top:10px;color:${title}">${esc(secTitle)}</div>
       </div>
     </div>
-    <div style="margin-top:22px;height:2px;background:#d6c09a"></div>
+    <div style="margin-top:22px;height:2px;background:${line}"></div>
   </div>`
 }
 
-function docBlock(x,i,total){
+function docBlock(x,i,total,pt){
   const sc=isScrip(x),cl=isClass(x),rs=isResearch(x),r=refText(x);
-  const sec=(label,text)=>text?`<div style="margin-top:18px"><div style="font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.24em;color:#a5824d;margin-bottom:6px">${label}</div><div style="font-size:19px;line-height:1.95;color:#37312b;white-space:pre-wrap">${esc(text)}</div></div>`:"";
-  const body=sc?`<div style="margin-top:18px;padding:24px 28px;background:#faf5ea;border-left:3px solid #d2b98b;border-radius:2px 10px 10px 2px;font-size:19px;line-height:1.95;color:#3a2f22;white-space:pre-wrap">${esc(x.content||"")}</div>${sec("말씀을 통해 깨달은 점",x.lesson)}${sec("삶에 적용할 점",x.application)}${sec("기도",x.prayer)}`:`<div style="margin-top:18px;font-size:19px;line-height:1.95;color:#37312b;white-space:pre-wrap">${esc(x.content||"")}</div>`;
+  const bg=pt?pt.bg:"#ffffff",accent=pt?pt.accent:"#a5824d",title=pt?pt.title:"#241f1a",textCol=pt?pt.text:"#37312b",muted=pt?pt.muted:"#9d948a",line=pt?pt.line:"#e8dfd2";
+  const sec=(label,text)=>text?`<div style="margin-top:18px"><div style="font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.24em;color:${accent};margin-bottom:6px">${label}</div><div style="font-size:19px;line-height:1.95;color:${textCol};white-space:pre-wrap">${esc(text)}</div></div>`:"";
+  const body=sc?`<div style="margin-top:18px;padding:24px 28px;background:#faf5ea;border-left:3px solid #d2b98b;border-radius:2px 10px 10px 2px;font-size:19px;line-height:1.95;color:#3a2f22;white-space:pre-wrap">${esc(x.content||"")}</div>${sec("말씀을 통해 깨달은 점",x.lesson)}${sec("삶에 적용할 점",x.application)}${sec("기도",x.prayer)}`:`<div style="margin-top:18px;font-size:19px;line-height:1.95;color:${textCol};white-space:pre-wrap">${esc(x.content||"")}</div>`;
   const rsMeta=rs?[x.lesson?`과목명: ${x.lesson}`:"",x.book?`주제: ${x.book}`:"",x.tags?`출처: ${x.tags}`:""].filter(Boolean).join("  ·  "):"";
   const header=cl
-    ?`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px"><h2 style="margin:0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em">${esc(x.title||"제목 없음")}${x.tags?` <span style="font-size:21px;font-weight:500;color:#6f6458">- ${esc(x.tags)}</span>`:""}${x.fav?" ★":""}</h2><span style="flex:none;font-family:${SANS};font-size:12px;color:#9d948a;font-weight:500;letter-spacing:.1em">${esc(dateDot(x.date))}</span></div>`
+    ?`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px"><h2 style="margin:0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:${title}">${esc(x.title||"제목 없음")}${x.tags?` <span style="font-size:21px;font-weight:500;color:${muted}">- ${esc(x.tags)}</span>`:""}${x.fav?" ★":""}</h2><span style="flex:none;font-family:${SANS};font-size:12px;color:${muted};font-weight:500;letter-spacing:.1em">${esc(dateDot(x.date))}</span></div>`
     :(rs
-      ?`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px"><h2 style="margin:0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em">${esc(x.title||"제목 없음")}${x.fav?" ★":""}</h2><span style="flex:none;font-family:${SANS};font-size:12px;color:#9d948a;font-weight:500;letter-spacing:.1em">${esc(dateDot(x.date))}</span></div>${rsMeta?`<div style="margin-top:6px;font-family:${SANS};font-size:13px;color:#8a7355">${esc(rsMeta)}</div>`:""}`
-      :`<div style="display:flex;justify-content:space-between;align-items:center;font-family:${SANS};font-size:12px;letter-spacing:.16em;font-weight:700;color:#a5824d"><span>${esc(x.category)}${r?" · "+esc(r):""}${x.fav?" · ★":""}</span><span style="color:#9d948a;font-weight:500;letter-spacing:.12em">${esc(dateDot(x.date))}</span></div><h2 style="margin:12px 0 0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em">${esc(x.title||"제목 없음")}</h2>`);
-  return `<div style="width:1080px;box-sizing:border-box;padding:36px 92px 22px;background:#ffffff;font-family:${SERIF};color:#241f1a">
+      ?`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px"><h2 style="margin:0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:${title}">${esc(x.title||"제목 없음")}${x.fav?" ★":""}</h2><span style="flex:none;font-family:${SANS};font-size:12px;color:${muted};font-weight:500;letter-spacing:.1em">${esc(dateDot(x.date))}</span></div>${rsMeta?`<div style="margin-top:6px;font-family:${SANS};font-size:13px;color:${muted}">${esc(rsMeta)}</div>`:""}`
+      :`<div style="display:flex;justify-content:space-between;align-items:center;font-family:${SANS};font-size:12px;letter-spacing:.16em;font-weight:700;color:${accent}"><span>${esc(x.category)}${r?" · "+esc(r):""}${x.fav?" · ★":""}</span><span style="color:${muted};font-weight:500;letter-spacing:.12em">${esc(dateDot(x.date))}</span></div><h2 style="margin:12px 0 0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:${title}">${esc(x.title||"제목 없음")}</h2>`);
+  return `<div style="width:1080px;box-sizing:border-box;padding:36px 92px 22px;background:${bg};font-family:${SERIF};color:${title}">
     ${header}
-    <div style="margin-top:14px;height:1px;background:#e8dfd2"></div>
+    <div style="margin-top:14px;height:1px;background:${line}"></div>
     ${body}
-    ${(cl||rs)?"":tagRow(x.tags,"#8a7355","#f1ebdf")}
-    <div style="margin-top:18px;display:flex;justify-content:space-between;font-family:${SANS};font-size:10.5px;letter-spacing:.26em;color:#b3a897"><span>문장수집.</span><span>${i} / ${total}</span></div>
+    ${(cl||rs)?"":tagRow(x.tags,muted,pt?pt.secBg:"#f1ebdf")}
+    <div style="margin-top:18px;display:flex;justify-content:space-between;font-family:${SANS};font-size:10.5px;letter-spacing:.26em;color:${muted}"><span>문장수집.</span><span>${i} / ${total}</span></div>
   </div>`
 }
 
@@ -415,11 +431,28 @@ async function exportEntry(id,kind,btn){
     if(kind==="png"){downloadCanvas(canvas,entryFileName(x,"png"));exStatus("사진(PNG) 파일을 내려받았습니다.")}
     else{
       const {jsPDF}=window.jspdf;
-      const mmW=210,mmH=Math.max(120,Math.round(canvas.height*(mmW/canvas.width)*100)/100);
-      const pdf=new jsPDF({orientation:mmH>=mmW?"portrait":"landscape",unit:"mm",format:[mmW,mmH],compress:true});
-      pdf.addImage(jpegOf(canvas),"JPEG",0,0,mmW,mmH);
+      const pt=pdfThemeOf(x.category),[bgR,bgG,bgB]=pt.pageBg;
+      const pdf=new jsPDF({unit:"mm",format:"a4",compress:true});
+      const M=12,pageW=210,pageH=297,wmm=pageW-M*2,maxHmm=pageH-M*2;
+      const paint=()=>{pdf.setFillColor(bgR,bgG,bgB);pdf.rect(0,0,pageW,pageH,"F")};
+      paint();
+      const hmm=canvas.height*wmm/canvas.width;
+      if(hmm<=maxHmm){
+        pdf.addImage(jpegOf(canvas),"JPEG",M,M,wmm,hmm);
+      }else{
+        let left=canvas.height,taken=0,first=true;
+        while(left>0){
+          if(!first){pdf.addPage();paint()}
+          first=false;
+          const maxPx=Math.min(left,Math.max(1,Math.floor(maxHmm*canvas.width/wmm)));
+          const part=document.createElement("canvas");part.width=canvas.width;part.height=maxPx;
+          part.getContext("2d").drawImage(canvas,0,taken,canvas.width,maxPx,0,0,canvas.width,maxPx);
+          pdf.addImage(jpegOf(part),"JPEG",M,M,wmm,maxPx*wmm/canvas.width);
+          taken+=maxPx;left-=maxPx;
+        }
+      }
       pdf.save(entryFileName(x,"pdf"));
-      exStatus("PDF 파일을 내려받았습니다.");
+      exStatus("A4 PDF 파일을 내려받았습니다.");
     }
   }catch(e){console.error(e);exStatus("내보내지 못했습니다: "+((e&&e.message)||e))}
   finally{exporting=false;if(btn){btn.textContent=old;btn.disabled=false}}
@@ -486,11 +519,15 @@ async function exportPDFList(list,fileName,busyMsg,doneMsg,btn){
     const order=cats.slice();
     list.forEach(x=>{if(order.indexOf(x.category)<0)order.push(x.category)});
     const groups=order.map(c=>({cat:c,items:list.filter(x=>x.category===c).sort((a,b)=>{const d=String(a.date||"").localeCompare(String(b.date||""));if(d)return d;const ta=Date.parse(a.created_at||"")||0,tb=Date.parse(b.created_at||"")||0;if(ta!==tb)return ta-tb;return String(a.id||"").localeCompare(String(b.id||""))})})).filter(g=>g.items.length);
+    const pt=groups.length===1?pdfThemeOf(groups[0].cat):null;
+    const [bgR,bgG,bgB]=pt?pt.pageBg:[255,255,255];
+    const paintPage=()=>{if(!pt)return;pdf.setFillColor(bgR,bgG,bgB);pdf.rect(0,0,pageW,pageH,"F")};
+    paintPage();
     const hasDarkInk=(c,y0,h)=>{
       try{
         const ctx=c.getContext("2d",{willReadFrequently:true});
         const data=ctx.getImageData(0,y0,c.width,h).data;
-        for(let i=0;i<data.length;i+=16){if(data[i]<165||data[i+1]<160||data[i+2]<150)return true}
+        for(let i=0;i<data.length;i+=16){if(Math.abs(data[i]-bgR)>26||Math.abs(data[i+1]-bgG)>26||Math.abs(data[i+2]-bgB)>26)return true}
         return false;
       }catch(e){return true}
     };
@@ -503,7 +540,7 @@ async function exportPDFList(list,fileName,busyMsg,doneMsg,btn){
         const w=x1-x0,minScan=Math.max(24,maxPx-Math.round(c.width*0.28)),scanH=maxPx-minScan+1;
         if(scanH<8)return maxPx;
         const data=ctx.getImageData(x0,start+minScan,w,scanH).data;
-        const isClean=row=>{const base=row*w*4;for(let x=0;x<w;x+=2){const i=base+x*4;if(data[i]<220||data[i+1]<220||data[i+2]<212)return false}return true};
+        const isClean=row=>{const base=row*w*4;for(let x=0;x<w;x+=2){const i=base+x*4;if(Math.abs(data[i]-bgR)>22||Math.abs(data[i+1]-bgG)>22||Math.abs(data[i+2]-bgB)>22)return false}return true};
         let run=0;
         for(let r=scanH-1;r>=0;r--){if(isClean(r)){run++;if(run>=6)return minScan+r+3}else run=0}
         run=0;
@@ -514,22 +551,22 @@ async function exportPDFList(list,fileName,busyMsg,doneMsg,btn){
     const addBlock=async(html,newPage)=>{
       const canvas=await renderNode(html,EXPORT_WIDTH);
       const wmm=W,hmm=canvas.height*wmm/canvas.width;
-      if(newPage&&y>M&&(limit-y)<hmm){pdf.addPage();y=M}
+      if(newPage&&y>M){pdf.addPage();paintPage();y=M}
       let startPage;
       if(hmm<=limit-y){
         startPage=pdf.getCurrentPageInfo().pageNumber;
         pdf.addImage(jpegOf(canvas),"JPEG",M,y,wmm,hmm);y+=hmm+gap;
       }else if(hmm<=pageH-2*M&&limit-y<70){
-        pdf.addPage();y=M;
+        pdf.addPage();paintPage();y=M;
         startPage=pdf.getCurrentPageInfo().pageNumber;
         pdf.addImage(jpegOf(canvas),"JPEG",M,y,wmm,hmm);y+=hmm+gap;
       }else{
-        if(limit-y<15){pdf.addPage();y=M}
+        if(limit-y<15){pdf.addPage();paintPage();y=M}
         startPage=pdf.getCurrentPageInfo().pageNumber;
         let left=canvas.height,taken=0;
         while(left>0){
           if(left*wmm/canvas.width<=14&&!hasDarkInk(canvas,taken,left))break;
-          if(limit-y<15){pdf.addPage();y=M}
+          if(limit-y<15){pdf.addPage();paintPage();y=M}
           const avail=Math.max(15,limit-y);
           const maxPx=Math.min(left,Math.max(1,Math.floor(avail*canvas.width/wmm)));
           const px=left<=maxPx?left:findSafeCut(canvas,taken,maxPx);
@@ -538,7 +575,7 @@ async function exportPDFList(list,fileName,busyMsg,doneMsg,btn){
           const ph=px*wmm/canvas.width;
           pdf.addImage(jpegOf(part),"JPEG",M,y,wmm,ph);
           taken+=px;left-=px;y+=ph;
-          if(left>0){pdf.addPage();y=M}
+          if(left>0){pdf.addPage();paintPage();y=M}
         }
         y+=gap;
       }
@@ -548,13 +585,13 @@ async function exportPDFList(list,fileName,busyMsg,doneMsg,btn){
     const layout=[];
     for(let gi=0;gi<groups.length;gi++){
       const g=groups[gi];
-      const head=sectionBlock(g,gi+1)+(g.items.length?docBlock(g.items[0],1,g.items.length):"");
-      const first=await addBlock(`<div style="width:1080px;background:#ffffff">${head}</div>`,true);
-      for(let i=1;i<g.items.length;i++) await addBlock(docBlock(g.items[i],i+1,g.items.length),false);
+      const head=sectionBlock(g,gi+1,pt)+(g.items.length?docBlock(g.items[0],1,g.items.length,pt):"");
+      const first=await addBlock(`<div style="width:1080px;background:${pt?pt.bg:"#ffffff"}">${head}</div>`,gi>0);
+      for(let i=1;i<g.items.length;i++) await addBlock(docBlock(g.items[i],i+1,g.items.length,pt),false);
       layout.push({cat:secLabel(g),n:g.items.length,start:first.start+1});
     }
-    const coverCanvas=await renderNode(coverBlock(list,layout),EXPORT_WIDTH);
-    pdf.insertPage(1);pdf.setPage(1);
+    const coverCanvas=await renderNode(coverBlock(list,layout,pt),EXPORT_WIDTH);
+    pdf.insertPage(1);pdf.setPage(1);paintPage();
     let cw=W,ch=coverCanvas.height*cw/coverCanvas.width;
     if(ch>pageH-M*2){cw=cw*(pageH-M*2)/ch;ch=pageH-M*2}
     pdf.addImage(jpegOf(coverCanvas),"JPEG",(pageW-cw)/2,(pageH-ch)/2,cw,ch);
