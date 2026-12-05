@@ -75,7 +75,7 @@ input,textarea,select{width:100%;background:var(--field);border:1px solid var(--
 <div id="dplain"><div id="dclassMeta" class="hidden" style="margin:6px 0 14px;padding:10px 12px;background:var(--field);border:1px solid var(--line);border-radius:10px"><div class="small" id="dclassInfo" style="color:var(--accent)"></div></div><div id="dbodyplain" class="serif-note"></div></div>
 <p id="dtags" class="small"></p><div class="actions"><button class="btn" id="favorite">☆ 즐겨찾기</button><button class="btn primary" id="savepng">사진(PNG) 저장</button><button class="btn" id="savepdf">PDF 저장</button><button class="btn" id="edit">수정</button><button class="btn danger" id="delete">삭제</button></div><div id="detailmsg" class="small" style="margin-top:10px"></div></div></section>
 </div>
-<footer class="sitefoot">v1.1.8</footer>
+<footer class="sitefoot">v1.1.9</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -209,7 +209,7 @@ async function ensureExportFonts(){
 }
 function exStatus(m){let a=$("detailmsg"),b=$("exportstatus");if(a)a.textContent=m;if(b)b.textContent=m}
 function tagRow(tags,color,bg){const arr=splitTags(tags);if(!arr.length)return"";return `<div style="margin-top:30px;display:flex;flex-wrap:wrap;gap:9px">${arr.map(t=>`<span style="font-family:${SANS};font-size:12.5px;padding:7px 14px;border-radius:99px;background:${bg};color:${color};letter-spacing:.03em">#${esc(t)}</span>`).join("")}</div>`}
-function watermark(lineColor,txtColor,right){return `<div style="margin-top:52px;padding-top:20px;border-top:1px solid ${lineColor};display:flex;justify-content:space-between;align-items:center;font-family:${SANS};font-size:11.5px;letter-spacing:.3em;color:${txtColor}"><span>문장수집.</span><span style="letter-spacing:.16em;font-size:10.5px">${right||"MUNJANGSUJIP.NETLIFY.APP"}</span></div>`}
+function watermark(lineColor,txtColor,right){return `<div style="margin-top:52px;padding-top:20px;border-top:1px solid ${lineColor};display:flex;justify-content:space-between;align-items:center;font-family:${SANS};font-size:11.5px;letter-spacing:.3em;color:${txtColor}"><span>문장수집.</span><span style="letter-spacing:.16em;font-size:10.5px">${right||"MUNJANGSUZIP"}</span></div>`}
 
 function bibleCard(x){
   const r=refText(x);
@@ -258,7 +258,7 @@ function essayCard(x){
     <div style="margin-top:44px;font-size:21px;line-height:2.1;color:#3b3731;white-space:pre-wrap">${esc(x.content||"")}</div>
     ${tagRow(x.tags,"#8e877c","#f0eee8")}
     <div style="margin-top:56px;height:1px;background:#e2ddd4"></div>
-    <div style="margin-top:18px;display:flex;justify-content:space-between;font-family:${SANS};font-size:11px;letter-spacing:.3em;color:#a8a196"><span>문장수집.</span><span style="letter-spacing:.16em;font-size:10.5px">MUNJANGSUJIP.NETLIFY.APP</span></div>
+    <div style="margin-top:18px;display:flex;justify-content:space-between;font-family:${SANS};font-size:11px;letter-spacing:.3em;color:#a8a196"><span>문장수집.</span><span style="letter-spacing:.16em;font-size:10.5px">MUNJANGSUZIP</span></div>
   </div>`
 }
 
@@ -299,7 +299,7 @@ function signatureCard(x){
       <div style="margin-top:14px;font-family:${SANS};font-size:12.5px;letter-spacing:.16em;color:#b09b83">${esc(dateKo(x.date))}</div>
       <div style="margin-top:34px;font-size:21px;line-height:2;color:#e8d9c6;white-space:pre-wrap">${esc(x.content||"")}</div>
       ${tagRow(x.tags,"#d8bfa0","#3d3128")}
-      <div style="margin-top:52px;padding-top:20px;border-top:1px solid #4a3b2f;display:flex;justify-content:space-between;font-family:${SANS};font-size:11.5px;letter-spacing:.3em;color:#9d8971"><span>문장수집.</span><span style="letter-spacing:.16em;font-size:10.5px">MUNJANGSUJIP.NETLIFY.APP</span></div>
+      <div style="margin-top:52px;padding-top:20px;border-top:1px solid #4a3b2f;display:flex;justify-content:space-between;font-family:${SANS};font-size:11.5px;letter-spacing:.3em;color:#9d8971"><span>문장수집.</span><span style="letter-spacing:.16em;font-size:10.5px">MUNJANGSUZIP</span></div>
     </div></div>`
 }
 
@@ -330,6 +330,13 @@ function coverBlock(list,layout,pt){
   const accent=pt?pt.accent:"#a5824d",line=pt?pt.line:"#d6c09a",title=pt?pt.title:"#2f2113",muted=pt?pt.muted:"#8b7350";
   const row=(k,v)=>`<div style="margin:9px 0"><span style="display:inline-block;width:170px;font-family:${SANS};font-size:12.5px;letter-spacing:.18em;color:${accent}">${k}</span><span style="font-size:18px;color:${title}">${v}</span></div>`;
   const toc=(layout||[]).map((g,i)=>`<div style="display:flex;align-items:baseline;gap:14px;padding:11px 0;border-bottom:1px solid ${line}"><span style="font-family:${SANS};font-size:11px;letter-spacing:.24em;color:${muted};width:34px">${String(i+1).padStart(2,"0")}</span><span style="font-size:21px;color:${title};flex:1">${esc(g.cat)}</span><span style="font-family:${SANS};font-size:13px;color:${muted};margin-right:16px">${g.n}편</span><span style="font-family:${SANS};font-size:12.5px;color:${muted};letter-spacing:.06em;width:54px;text-align:right">${g.start}쪽</span></div>`).join("");
+  const titlesHtml=pt?(()=>{
+    const sorted=list.slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
+    const shown=sorted.slice(0,18);
+    const itemsHtml=shown.map((x,i)=>`<div style="display:flex;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px dashed ${line}"><span style="font-family:${SANS};font-size:10.5px;letter-spacing:.16em;color:${muted};width:28px">${String(i+1).padStart(2,"0")}</span><span style="font-size:15.5px;color:${title};flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.title||"제목 없음")}</span><span style="font-family:${SANS};font-size:11px;color:${muted};letter-spacing:.06em">${esc(dateDot(x.date))}</span></div>`).join("");
+    const extra=sorted.length>18?`<div style="margin-top:8px;font-family:${SANS};font-size:11.5px;color:${muted}">외 ${sorted.length-18}편</div>`:"";
+    return `<div style="margin-top:28px;font-family:${SANS};font-size:11px;font-weight:700;letter-spacing:.3em;color:${accent}">수록된 글 · ARTICLES</div><div style="margin-top:6px">${itemsHtml}${extra}</div>`;
+  })():"";
   return `<div style="width:1080px;box-sizing:border-box;padding:118px 100px 92px;background:${bg};font-family:${SERIF};color:${title};position:relative">
     ${pt&&pt.topBar?`<div style="position:absolute;top:0;left:0;right:0;${pt.topBar}"></div>`:""}
     <div style="position:absolute;top:30px;left:30px;right:30px;bottom:30px;border:1px solid ${line};border-radius:8px"></div>
@@ -343,9 +350,10 @@ function coverBlock(list,layout,pt){
       ${row("내보낸 날짜",dateDot(today()))}
       <div style="margin-top:44px;font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.34em;color:${accent}">차례 · CONTENTS</div>
       <div style="margin-top:6px">${toc}</div>
+      ${titlesHtml}
       <div style="flex:1"></div>
       <div style="margin-top:40px;font-size:17px;color:${muted};letter-spacing:.03em">생각이 머무는 곳, 문장이 쌓이는 곳.</div>
-      <div style="margin-top:40px;padding-top:18px;border-top:1px solid ${line};display:flex;justify-content:space-between;font-family:${SANS};font-size:11px;letter-spacing:.28em;color:${muted}"><span>문장수집.</span><span>YANGHOON610.GITHUB.IO/MUNJANGSUJIP</span></div>
+      <div style="margin-top:40px;padding-top:18px;border-top:1px solid ${line};display:flex;justify-content:space-between;font-family:${SANS};font-size:11px;letter-spacing:.28em;color:${muted}"><span>문장수집.</span><span>MUNJANGSUZIP</span></div>
     </div></div>`
 }
 
@@ -380,19 +388,16 @@ function docBlock(x,i,total,pt){
   const sc=isScrip(x),cl=isClass(x),rs=isResearch(x),r=refText(x);
   const bg=pt?pt.bg:"#ffffff",accent=pt?pt.accent:"#a5824d",title=pt?pt.title:"#241f1a",textCol=pt?pt.text:"#37312b",muted=pt?pt.muted:"#9d948a",line=pt?pt.line:"#e8dfd2";
   const sec=(label,text)=>text?`<div style="margin-top:18px"><div style="font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.24em;color:${accent};margin-bottom:6px">${label}</div><div style="font-size:19px;line-height:1.95;color:${textCol};white-space:pre-wrap">${esc(text)}</div></div>`:"";
-  const body=sc?`<div style="margin-top:18px;padding:24px 28px;background:#faf5ea;border-left:3px solid #d2b98b;border-radius:2px 10px 10px 2px;font-size:19px;line-height:1.95;color:#3a2f22;white-space:pre-wrap">${esc(x.content||"")}</div>${sec("말씀을 통해 깨달은 점",x.lesson)}${sec("삶에 적용할 점",x.application)}${sec("기도",x.prayer)}`:`<div style="margin-top:18px;font-size:19px;line-height:1.95;color:${textCol};white-space:pre-wrap">${esc(x.content||"")}</div>`;
+  const body=sc?`<div style="margin-top:18px;padding:24px 28px;background:#faf5ea;border-left:3px solid #d2b98b;border-radius:2px 10px 10px 2px">${r?`<div style="font-family:${SANS};font-size:12px;font-weight:700;letter-spacing:.12em;color:#b0925f;margin-bottom:10px">${esc(r)}</div>`:""}<div style="font-size:19px;line-height:1.95;color:#3a2f22;white-space:pre-wrap">${esc(x.content||"")}</div></div>${sec("말씀을 통해 깨달은 점",x.lesson)}${sec("삶에 적용할 점",x.application)}${sec("기도",x.prayer)}`:`<div style="margin-top:18px;font-size:19px;line-height:1.95;color:${textCol};white-space:pre-wrap">${esc(x.content||"")}</div>`;
   const rsMeta=rs?[x.lesson?`과목명: ${x.lesson}`:"",x.book?`주제: ${x.book}`:"",x.tags?`출처: ${x.tags}`:""].filter(Boolean).join("  ·  "):"";
-  const header=cl
-    ?`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px"><h2 style="margin:0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:${title}">${esc(x.title||"제목 없음")}${x.tags?` <span style="font-size:21px;font-weight:500;color:${muted}">- ${esc(x.tags)}</span>`:""}${x.fav?" ★":""}</h2><span style="flex:none;font-family:${SANS};font-size:12px;color:${muted};font-weight:500;letter-spacing:.1em">${esc(dateDot(x.date))}</span></div>`
-    :(rs
-      ?`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px"><h2 style="margin:0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:${title}">${esc(x.title||"제목 없음")}${x.fav?" ★":""}</h2><span style="flex:none;font-family:${SANS};font-size:12px;color:${muted};font-weight:500;letter-spacing:.1em">${esc(dateDot(x.date))}</span></div>${rsMeta?`<div style="margin-top:6px;font-family:${SANS};font-size:13px;color:${muted}">${esc(rsMeta)}</div>`:""}`
-      :`<div style="display:flex;justify-content:space-between;align-items:center;font-family:${SANS};font-size:12px;letter-spacing:.16em;font-weight:700;color:${accent}"><span>${esc(x.category)}${r?" · "+esc(r):""}${x.fav?" · ★":""}</span><span style="color:${muted};font-weight:500;letter-spacing:.12em">${esc(dateDot(x.date))}</span></div><h2 style="margin:12px 0 0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:${title}">${esc(x.title||"제목 없음")}</h2>`);
+  const titleSuffix=cl&&x.tags?` <span style="font-size:21px;font-weight:500;color:${muted}">- ${esc(x.tags)}</span>`:"";
+  const header=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px"><h2 style="margin:0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:${title}">${esc(x.title||"제목 없음")}${titleSuffix}${x.fav?" ★":""}</h2><span style="flex:none;font-family:${SANS};font-size:12px;color:${muted};font-weight:500;letter-spacing:.1em">${esc(dateDot(x.date))}</span></div>${rs&&rsMeta?`<div style="margin-top:6px;font-family:${SANS};font-size:13px;color:${muted}">${esc(rsMeta)}</div>`:""}`;
   return `<div style="width:1080px;box-sizing:border-box;padding:36px 92px 22px;background:${bg};font-family:${SERIF};color:${title}">
     ${header}
     <div style="margin-top:14px;height:1px;background:${line}"></div>
     ${body}
     ${(cl||rs)?"":tagRow(x.tags,muted,pt?pt.secBg:"#f1ebdf")}
-    <div style="margin-top:18px;display:flex;justify-content:space-between;font-family:${SANS};font-size:10.5px;letter-spacing:.26em;color:${muted}"><span>문장수집.</span><span>${i} / ${total}</span></div>
+    <div style="margin-top:18px;display:flex;justify-content:space-between;font-family:${SANS};font-size:10.5px;letter-spacing:.26em;color:${muted}"><span>문장수집.</span><span>${total>1?`${i} / ${total}`:"MUNJANGSUZIP"}</span></div>
   </div>`
 }
 
@@ -427,11 +432,13 @@ async function exportEntry(id,kind,btn){
   exStatus(kind==="png"?"디자인 카드 사진을 만드는 중입니다…":"디자인 카드 PDF를 만드는 중입니다…");
   try{
     if(!window.html2canvas||!window.jspdf)throw new Error("내보내기 도구를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.");
-    const canvas=await renderNode(designCard(x),EXPORT_WIDTH);
-    if(kind==="png"){downloadCanvas(canvas,entryFileName(x,"png"));exStatus("사진(PNG) 파일을 내려받았습니다.")}
-    else{
+    if(kind==="png"){
+      const canvas=await renderNode(designCard(x),EXPORT_WIDTH);
+      downloadCanvas(canvas,entryFileName(x,"png"));exStatus("사진(PNG) 파일을 내려받았습니다.");
+    }else{
       const {jsPDF}=window.jspdf;
       const pt=pdfThemeOf(x.category),[bgR,bgG,bgB]=pt.pageBg;
+      const canvas=await renderNode(docBlock(x,1,1,pt),EXPORT_WIDTH);
       const pdf=new jsPDF({unit:"mm",format:"a4",compress:true});
       const M=12,pageW=210,pageH=297,wmm=pageW-M*2,maxHmm=pageH-M*2;
       const paint=()=>{pdf.setFillColor(bgR,bgG,bgB);pdf.rect(0,0,pageW,pageH,"F")};
