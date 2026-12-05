@@ -43,8 +43,9 @@ input,textarea,select{width:100%;background:var(--field);border:1px solid var(--
 <section class="view active" id="home"><div class="card"><div class="kicker">TODAY'S NOTE</div><h2 class="section-title">오늘은 어떤 하루였나요?</h2><p class="sub">짧은 한 문장도 좋은 기록이 됩니다.</p><button class="btn primary" data-goto="write">오늘의 글 남기기</button></div><h2 class="section-title">최근 기록</h2><div id="recent"></div></section>
 <section class="view" id="write"><h2 class="section-title" id="writeheading">새로운 기록</h2><label>글 종류</label><select id="category"></select>
 <div id="formBody">
+<div id="fldCourse" class="hidden"><label>수업명</label><input id="course" maxlength="80" placeholder="예: 지역사회서번트십"></div>
 <div id="fldTitle"><label>제목</label><input id="title" maxlength="120" placeholder="글의 제목을 적어주세요"></div>
-<div id="fldMeta" class="grid2"><div><label>작성 날짜</label><input id="date" type="date"></div><div id="fldTags"><label>태그</label><input id="tags" placeholder="일상, 감사, 배움"></div></div>
+<div id="fldMeta" class="grid2"><div><label>작성 날짜</label><input id="date" type="date"></div><div id="fldTags"><label id="tagsLabel">태그</label><input id="tags" placeholder="일상, 감사, 배움"></div></div>
 <div id="fldBook" class="hidden"><h3 class="scripturehead">성경묵상</h3>
 <div class="grid2"><div><label>성경 권</label><select id="book"><option value="">성경 선택</option><optgroup label="구약"><option>창세기</option><option>출애굽기</option><option>레위기</option><option>민수기</option><option>신명기</option><option>여호수아</option><option>사사기</option><option>룻기</option><option>사무엘상</option><option>사무엘하</option><option>열왕기상</option><option>열왕기하</option><option>역대상</option><option>역대하</option><option>에스라</option><option>느헤미야</option><option>에스더</option><option>욥기</option><option>시편</option><option>잠언</option><option>전도서</option><option>아가</option><option>이사야</option><option>예레미야</option><option>예레미야애가</option><option>에스겔</option><option>다니엘</option><option>호세아</option><option>요엘</option><option>아모스</option><option>오바댜</option><option>요나</option><option>미가</option><option>나훔</option><option>하박국</option><option>스바냐</option><option>학개</option><option>스가랴</option><option>말라기</option></optgroup><optgroup label="신약"><option>마태복음</option><option>마가복음</option><option>누가복음</option><option>요한복음</option><option>사도행전</option><option>로마서</option><option>고린도전서</option><option>고린도후서</option><option>갈라디아서</option><option>에베소서</option><option>빌립보서</option><option>골로새서</option><option>데살로니가전서</option><option>데살로니가후서</option><option>디모데전서</option><option>디모데후서</option><option>디도서</option><option>빌레몬서</option><option>히브리서</option><option>야고보서</option><option>베드로전서</option><option>베드로후서</option><option>요한1서</option><option>요한2서</option><option>요한3서</option><option>유다서</option><option>요한계시록</option></optgroup></select></div><div><label>장·절</label><input id="reference" placeholder="예: 4:6-7"></div></div>
 <div class="row" style="margin-top:9px;flex-wrap:wrap"><button class="btn" id="bible">개역개정 성경 검색 ↗</button><span class="small">성경 권·장·절을 먼저 고르고 본문을 아래에 적어 주세요.</span></div>
@@ -67,10 +68,10 @@ input,textarea,select{width:100%;background:var(--field);border:1px solid var(--
 <div class="dsec" id="dsecApplication"><h3 class="dlabel">삶에 적용할 점</h3><div id="dapplication" class="serif-note"></div></div>
 <div class="dsec" id="dsecPrayer"><h3 class="dlabel">기도</h3><div id="dprayer" class="serif-note"></div></div>
 </div>
-<div id="dplain"><div id="dbodyplain" class="serif-note"></div></div>
+<div id="dplain"><div id="dclassMeta" class="hidden" style="margin:6px 0 14px;padding:10px 12px;background:var(--field);border:1px solid var(--line);border-radius:10px"><div class="small" id="dclassInfo" style="color:var(--accent)"></div></div><div id="dbodyplain" class="serif-note"></div></div>
 <p id="dtags" class="small"></p><div class="actions"><button class="btn" id="favorite">☆ 즐겨찾기</button><button class="btn primary" id="savepng">사진(PNG) 저장</button><button class="btn" id="savepdf">PDF 저장</button><button class="btn" id="edit">수정</button><button class="btn danger" id="delete">삭제</button></div><div id="detailmsg" class="small" style="margin-top:10px"></div></div></section>
 </div>
-<footer class="sitefoot">v1.0.9</footer>
+<footer class="sitefoot">v1.1.0</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -84,10 +85,11 @@ const $=id=>document.getElementById(id),today=()=>{let d=new Date();return new D
 const themes={walnut:{bg:"#241b17",panel:"#30251f",panel2:"#3b2d25",line:"#594638",text:"#f0e2ce",muted:"#c6b39d",accent:"#c6a783",accentbg:"#49372c",onaccent:"#211811",danger:"#d99a8e",field:"#211915",fieldline:"#65503f","hero-from":"#3a2b23","hero-to":"#2d211b",ring:"#c6a78333"},rose:{bg:"#261b20",panel:"#35252c",panel2:"#443039",line:"#63434f",text:"#f3dde4",muted:"#d0aeb9",accent:"#d5a1b2",accentbg:"#503641",onaccent:"#2a1a20",danger:"#e5a1b1",field:"#23181d",fieldline:"#6f4d59","hero-from":"#432f37","hero-to":"#32232a",ring:"#d5a1b233"},forest:{bg:"#1d2822",panel:"#26352d",panel2:"#34463a",line:"#49604e",text:"#e0e9dc",muted:"#b5c5b2",accent:"#a6c3a7",accentbg:"#354a3c",onaccent:"#17211b",danger:"#d8a79a",field:"#1a231e",fieldline:"#56705c","hero-from":"#2f4237","hero-to":"#22302a",ring:"#a6c3a733"},midnight:{bg:"#1d2631",panel:"#26313d",panel2:"#344252",line:"#485d73",text:"#dfe8f2",muted:"#b5c5d8",accent:"#a6bbd6",accentbg:"#35465a",onaccent:"#16202b",danger:"#e0a6b0",field:"#19212b",fieldline:"#52698a","hero-from":"#33465c","hero-to":"#24303f",ring:"#a6bbd633"}};
 let sb=null,user=null,rows=[],cats=["일기","에세이","성경묵상","자료조사","수업요약"],theme="walnut",editing=null,selected=null,filter="전체",cal=new Date(),chosen=today();
 const say=(id,msg)=>{$(id).textContent=msg};
-const SCRIPTURE="성경묵상",LEGACY="말씀묵상";
+const SCRIPTURE="성경묵상",LEGACY="말씀묵상",CLASS="수업요약";
 const normCat=c=>c===LEGACY?SCRIPTURE:c;
 const isScrip=x=>normCat(x.category)===SCRIPTURE;
-const refText=x=>x.reference?[x.book,x.reference].filter(Boolean).join(" "):"";
+const isClass=x=>normCat(x.category)===CLASS;
+const refText=x=>isScrip(x)&&x.reference?[x.book,x.reference].filter(Boolean).join(" "):"";
 function setTheme(t){theme=themes[t]?t:"walnut";let x=themes[theme];for(let k of ["bg","panel","panel2","line","text","muted","accent","accentbg","onaccent","danger","field","fieldline","hero-from","hero-to","ring"])document.documentElement.style.setProperty("--"+k,x[k]);localStorage.setItem("mw-theme",theme);$("themes").querySelectorAll("button").forEach(b=>b.classList.toggle("chosen",b.dataset.theme===theme));}
 function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===v));document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===v));if(v==="home")renderRecent();if(v==="library")renderList();if(v==="calendar")renderCalendar();if(v==="settings")renderSettings();if(v==="write"&&!editing&&!$("date").value)$("date").value=today();}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>showView(b.dataset.view));document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{resetForm();showView(b.dataset.goto)});
@@ -105,19 +107,19 @@ async function seedCats(){for(let [i,name] of cats.entries())await sb.from("entr
 function renderAll(){let d=today().slice(0,7);$("total").textContent=rows.length;$("favtotal").textContent=rows.filter(x=>x.fav).length;$("monthtotal").textContent=rows.filter(x=>x.date?.slice(0,7)===d).length;renderRecent();fillCategories();}
 function fillCategories(){let s=$("category");s.innerHTML=cats.map(x=>`<option>${esc(x)}</option>`).join("");}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function resetForm(){editing=null;$("writeheading").textContent="새로운 기록";$("save").textContent="기록 저장";["title","content","tags","reference","lesson","application","prayer"].forEach(x=>$(x).value="");$("book").value="";$("date").value=today();$("category").value=cats[0]||"일기";toggleScripture();}
-$("category").onchange=toggleScripture;function toggleScripture(){let on=normCat($("category").value)===SCRIPTURE;["fldBook","fldLesson","fldApplication","fldPrayer"].forEach(id=>$(id).classList.toggle("hidden",!on));$("fldMeta").classList.toggle("grid2",!on);let tags=$("fldTags");if(on){$("formBody").appendChild(tags);$("contentLabel").textContent="본문";$("content").placeholder="성경 본문을 적어 주세요."}else{$("fldMeta").appendChild(tags);$("contentLabel").textContent="내용";$("content").placeholder="마음속 이야기를 자유롭게 적어보세요."}}
+function resetForm(){editing=null;$("writeheading").textContent="새로운 기록";$("save").textContent="기록 저장";["title","content","tags","reference","lesson","application","prayer","course"].forEach(x=>$(x).value="");$("book").value="";$("date").value=today();$("category").value=cats[0]||"일기";toggleScripture();}
+$("category").onchange=toggleScripture;function toggleScripture(){let cat=normCat($("category").value),on=cat===SCRIPTURE,cl=cat===CLASS;["fldBook","fldLesson","fldApplication","fldPrayer"].forEach(id=>$(id).classList.toggle("hidden",!on));$("fldCourse").classList.toggle("hidden",!cl);$("fldMeta").classList.toggle("grid2",!on);let tags=$("fldTags");if(on){$("formBody").appendChild(tags);$("tagsLabel").textContent="태그";$("tags").placeholder="일상, 감사, 배움";$("contentLabel").textContent="본문";$("content").placeholder="성경 본문을 적어 주세요."}else if(cl){$("fldMeta").appendChild(tags);$("tagsLabel").textContent="교수명";$("tags").placeholder="예: 한나영";$("contentLabel").textContent="수업내용";$("content").placeholder="수업 내용을 정리해 보세요."}else{$("fldMeta").appendChild(tags);$("tagsLabel").textContent="태그";$("tags").placeholder="일상, 감사, 배움";$("contentLabel").textContent="내용";$("content").placeholder="마음속 이야기를 자유롭게 적어보세요."}}
 $("bible").onclick=()=>window.open("https://bible.bskorea.or.kr/","_blank","noopener");
-$("save").onclick=async()=>{if(!user)return;let title=$("title").value.trim(),content=$("content").value.trim();if(!title||!content)return alert(normCat($("category").value)===SCRIPTURE?"제목과 본문을 입력해 주세요.":"제목과 내용을 입력해 주세요.");let v={user_id:user.id,category:$("category").value,title,content,entry_date:$("date").value||today(),tags:$("tags").value,book:$("reference").value?($("book").value||null):null,reference:$("reference").value,lesson:$("lesson").value,application:$("application").value,prayer:$("prayer").value};let q=editing?sb.from("entries").update(v).eq("id",editing):sb.from("entries").insert(v);let {error}=await q;if(error)return alert("저장 실패: "+error.message);await load();resetForm();showView("library")};
+$("save").onclick=async()=>{if(!user)return;let cat=normCat($("category").value),sc=cat===SCRIPTURE,cl=cat===CLASS,title=$("title").value.trim(),content=$("content").value.trim();if(!title||!content)return alert(sc?"제목과 본문을 입력해 주세요.":(cl?"제목과 수업내용을 입력해 주세요.":"제목과 내용을 입력해 주세요."));let v={user_id:user.id,category:$("category").value,title,content,entry_date:$("date").value||today(),tags:$("tags").value,book:sc?($("reference").value?($("book").value||null):null):(cl?($("course").value.trim()||null):null),reference:$("reference").value,lesson:$("lesson").value,application:$("application").value,prayer:$("prayer").value};let q=editing?sb.from("entries").update(v).eq("id",editing):sb.from("entries").insert(v);let {error}=await q;if(error)return alert("저장 실패: "+error.message);await load();resetForm();showView("library")};
 $("cancel").onclick=()=>{resetForm();showView("home")};
-function card(x){let r=refText(x);return `<div class="entrywrap"><button class="entry" data-id="${x.id}"><div class="spread"><span class="tag">${esc(x.category)}${r?" · "+esc(r):""}</span><span class="small">${esc(x.date)}</span></div><div class="entry-title">${esc(x.title)} ${x.fav?"★":""}</div><div class="cardtext">${esc((x.content||"").slice(0,110))}</div>${isScrip(x)&&x.lesson?`<div class="cardlesson">깨달은 점 · ${esc(x.lesson.slice(0,90))}</div>`:""}</button><div class="entrytools"><button class="minibtn" data-png="${x.id}">사진 저장</button><button class="minibtn" data-pdf="${x.id}">PDF 저장</button></div></div>`}
+function card(x){let r=refText(x),cl=isClass(x),meta=cl?[x.category,x.book,x.tags].filter(Boolean).join(" · "):`${x.category}${r?" · "+r:""}`;return `<div class="entrywrap"><button class="entry" data-id="${x.id}"><div class="spread"><span class="tag">${esc(meta)}</span><span class="small">${esc(x.date)}</span></div><div class="entry-title">${esc(x.title)} ${x.fav?"★":""}</div><div class="cardtext">${esc((x.content||"").slice(0,110))}</div>${isScrip(x)&&x.lesson?`<div class="cardlesson">깨달은 점 · ${esc(x.lesson.slice(0,90))}</div>`:""}</button><div class="entrytools"><button class="minibtn" data-png="${x.id}">사진 저장</button><button class="minibtn" data-pdf="${x.id}">PDF 저장</button></div></div>`}
 function bindCards(){document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>openDetail(b.dataset.id));document.querySelectorAll("[data-png]").forEach(b=>b.onclick=e=>{e.stopPropagation();exportEntry(b.dataset.png,"png",b)});document.querySelectorAll("[data-pdf]").forEach(b=>b.onclick=e=>{e.stopPropagation();exportEntry(b.dataset.pdf,"pdf",b)})}
 function renderRecent(){$("recent").innerHTML=rows.slice(0,4).map(card).join("")||'<div class="empty">아직 기록이 없습니다. 첫 문장을 남겨보세요.</div>';bindCards()}
 function renderList(){let q=$("search").value.toLowerCase();let a=rows.filter(x=>(filter==="전체"||(filter==="즐겨찾기"?x.fav:x.category===filter))&&[x.title,x.content,x.tags,x.book,x.reference,x.lesson].join(" ").toLowerCase().includes(q));a.sort((x,y)=>$("sort").value==="new"?y.date.localeCompare(x.date):x.date.localeCompare(y.date));$("resultcount").textContent=a.length+"개의 글";$("filters").innerHTML=["전체","즐겨찾기",...cats].map(c=>`<button class="btn ${filter===c?"active":""}" data-filter="${esc(c)}">${esc(c)}</button>`).join("");$("entries").innerHTML=a.map(card).join("")||'<div class="empty">검색 결과가 없습니다.</div>';document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.textContent;renderList()});bindCards()}
 $("search").oninput=renderList;$("sort").onchange=renderList;
-function openDetail(id){selected=rows.find(x=>x.id===id);if(!selected)return;$("detailmsg").textContent="";showView("detail");let sc=isScrip(selected),r=refText(selected);$("dcategory").textContent=selected.category;$("dtitle").textContent=selected.title;$("dscrip").classList.toggle("hidden",!sc);$("dplain").classList.toggle("hidden",sc);$("ddate").textContent=selected.date;$("ddate").classList.toggle("hidden",sc);if(sc){$("ddate2").textContent=selected.date;$("dref").textContent=r||"기록 없음";$("dbody").textContent=selected.content||"";$("dlesson").textContent=selected.lesson||"";$("dapplication").textContent=selected.application||"";$("dprayer").textContent=selected.prayer||"";$("dsecLesson").classList.toggle("hidden",!selected.lesson);$("dsecApplication").classList.toggle("hidden",!selected.application);$("dsecPrayer").classList.toggle("hidden",!selected.prayer)}else{$("dbodyplain").textContent=selected.content||""}$("dtags").textContent=selected.tags;$("favorite").textContent=selected.fav?"★ 즐겨찾기 해제":"☆ 즐겨찾기"}
+function openDetail(id){selected=rows.find(x=>x.id===id);if(!selected)return;$("detailmsg").textContent="";showView("detail");let sc=isScrip(selected),cl=isClass(selected),r=refText(selected);$("dcategory").textContent=selected.category;$("dtitle").textContent=selected.title;$("dscrip").classList.toggle("hidden",!sc);$("dplain").classList.toggle("hidden",sc);$("ddate").textContent=selected.date;$("ddate").classList.toggle("hidden",sc);if(sc){$("ddate2").textContent=selected.date;$("dref").textContent=r||"기록 없음";$("dbody").textContent=selected.content||"";$("dlesson").textContent=selected.lesson||"";$("dapplication").textContent=selected.application||"";$("dprayer").textContent=selected.prayer||"";$("dsecLesson").classList.toggle("hidden",!selected.lesson);$("dsecApplication").classList.toggle("hidden",!selected.application);$("dsecPrayer").classList.toggle("hidden",!selected.prayer)}else{$("dclassMeta").classList.toggle("hidden",!cl||(!selected.book&&!selected.tags));if(cl)$("dclassInfo").textContent=[selected.book?`수업명: ${selected.book}`:"",selected.tags?`교수명: ${selected.tags}`:""].filter(Boolean).join("  ·  ");$("dbodyplain").textContent=selected.content||""}$("dtags").textContent=cl?"":selected.tags;$("dtags").classList.toggle("hidden",cl);$("favorite").textContent=selected.fav?"★ 즐겨찾기 해제":"☆ 즐겨찾기"}
 $("back").onclick=()=>showView("library");$("favorite").onclick=async()=>{let {error}=await sb.from("entries").update({favorite:!selected.fav}).eq("id",selected.id);if(error)return alert(error.message);await load();openDetail(selected.id)};
-$("edit").onclick=()=>{let x=selected;editing=x.id;showView("write");$("writeheading").textContent="기록 수정";$("save").textContent="수정 내용 저장";$("category").value=normCat(x.category);$("title").value=x.title;$("content").value=x.content;$("date").value=x.date;$("tags").value=x.tags;$("book").value=x.book||"";$("reference").value=x.reference;$("lesson").value=x.lesson;$("application").value=x.application;$("prayer").value=x.prayer;toggleScripture()};
+$("edit").onclick=()=>{let x=selected;editing=x.id;showView("write");$("writeheading").textContent="기록 수정";$("save").textContent="수정 내용 저장";$("category").value=normCat(x.category);$("title").value=x.title;$("content").value=x.content;$("date").value=x.date;$("tags").value=x.tags;$("course").value=isClass(x)?(x.book||""):"";$("book").value=isScrip(x)?(x.book||""):"";$("reference").value=x.reference;$("lesson").value=x.lesson;$("application").value=x.application;$("prayer").value=x.prayer;toggleScripture()};
 $("delete").onclick=async()=>{if(!confirm("이 기록을 삭제할까요?"))return;let {error}=await sb.from("entries").delete().eq("id",selected.id);if(error)return alert(error.message);await load();showView("library")};
 function renderCalendar(){let y=cal.getFullYear(),m=cal.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();$("calname").textContent=y+"년 "+(m+1)+"월";let h="";for(let i=0;i<first;i++)h+="<span></span>";for(let d=1;d<=last;d++){let dt=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),has=rows.some(x=>x.date===dt);h+=`<button class="day ${has?"has":""} ${dt===today()?"today":""} ${dt===chosen?"selected":""}" data-day="${dt}">${d}</button>`}$("calgrid").innerHTML=h;document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{chosen=b.dataset.day;renderCalendar()});let a=rows.filter(x=>x.date===chosen);$("dayheading").textContent=chosen+" 기록";$("dayentries").innerHTML=a.map(card).join("")||'<div class="empty">이 날짜에는 기록이 없습니다.</div>';bindCards()}
 $("prev").onclick=()=>{cal.setMonth(cal.getMonth()-1);renderCalendar()};$("next").onclick=()=>{cal.setMonth(cal.getMonth()+1);renderCalendar()};
@@ -221,14 +223,15 @@ function researchCard(x){
 }
 
 function classCard(x){
+  const meta=[x.book?`수업명 · ${x.book}`:"",x.tags?`교수명 · ${x.tags}`:""].filter(Boolean).join("   |   ");
   return `<div style="width:1080px;background:#f6f8fa;font-family:${SERIF};color:#2f3a43">
     <div style="height:12px;background:linear-gradient(90deg,#3f6d8f,#7ba7bf)"></div>
-    <div style="padding:78px 92px 60px">
+    <div style="padding:72px 92px 54px">
       <div style="display:flex;justify-content:space-between;align-items:center;font-family:${SANS};font-size:12px;font-weight:700;letter-spacing:.32em;color:#587a92"><span>CLASS NOTES · 수업요약</span><span style="letter-spacing:.14em;font-weight:500;color:#7d95a8">${esc(dateDot(x.date))}</span></div>
-      <h1 style="margin:24px 0 0;font-size:42px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:#22303b">${esc(x.title||"제목 없음")}</h1>
-      <div style="margin-top:22px;width:58px;height:3px;background:#3f6d8f"></div>
-      <div style="margin-top:34px;padding:32px 34px;background:#ffffff;border:1px solid #dde6ec;border-left:4px solid #7ba7bf;border-radius:4px;font-family:${SANS};font-weight:400;font-size:19px;line-height:2;color:#2f3a43;white-space:pre-wrap">${esc(x.content||"")}</div>
-      ${tagRow(x.tags,"#4d728c","#e7eef3")}
+      ${meta?`<div style="margin-top:16px;font-family:${SANS};font-size:15px;font-weight:700;color:#3f6d8f">${esc(meta)}</div>`:""}
+      <h1 style="margin:14px 0 0;font-size:42px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:#22303b">${esc(x.title||"제목 없음")}</h1>
+      <div style="margin-top:20px;width:58px;height:3px;background:#3f6d8f"></div>
+      <div style="margin-top:28px;padding:30px 34px;background:#ffffff;border:1px solid #dde6ec;border-left:4px solid #7ba7bf;border-radius:4px;font-family:${SANS};font-weight:400;font-size:19px;line-height:2;color:#2f3a43;white-space:pre-wrap">${esc(x.content||"")}</div>
       ${watermark("#dbe4ea","#8ea1ae")}
     </div></div>`
 }
@@ -295,16 +298,17 @@ function sectionBlock(g,n){
 }
 
 function docBlock(x,i,total){
-  const sc=isScrip(x),r=refText(x);
-  const sec=(label,text)=>text?`<div style="margin-top:22px"><div style="font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.24em;color:#a5824d;margin-bottom:8px">${label}</div><div style="font-size:19px;line-height:1.95;color:#37312b;white-space:pre-wrap">${esc(text)}</div></div>`:"";
-  const body=sc?`<div style="margin-top:26px;padding:26px 30px;background:#faf5ea;border-left:3px solid #d2b98b;border-radius:2px 10px 10px 2px;font-size:19px;line-height:1.95;color:#3a2f22;white-space:pre-wrap">${esc(x.content||"")}</div>${sec("말씀을 통해 깨달은 점",x.lesson)}${sec("삶에 적용할 점",x.application)}${sec("기도",x.prayer)}`:`<div style="margin-top:26px;font-size:19px;line-height:2;color:#37312b;white-space:pre-wrap">${esc(x.content||"")}</div>`;
-  return `<div style="width:1080px;box-sizing:border-box;padding:72px 92px 40px;background:#ffffff;font-family:${SERIF};color:#241f1a">
-    <div style="display:flex;justify-content:space-between;align-items:center;font-family:${SANS};font-size:12px;letter-spacing:.18em;font-weight:700;color:#a5824d"><span>${esc(x.category)}${r?" · "+esc(r):""}${x.fav?" · ★":""}</span><span style="color:#9d948a;font-weight:500;letter-spacing:.12em">${esc(dateDot(x.date))}</span></div>
-    <h2 style="margin:16px 0 0;font-size:34px;line-height:1.45;font-weight:700;letter-spacing:-.02em">${esc(x.title||"제목 없음")}</h2>
-    <div style="margin-top:20px;height:1px;background:#e8dfd2"></div>
+  const sc=isScrip(x),cl=isClass(x),r=refText(x);
+  const sec=(label,text)=>text?`<div style="margin-top:18px"><div style="font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.24em;color:#a5824d;margin-bottom:6px">${label}</div><div style="font-size:19px;line-height:1.95;color:#37312b;white-space:pre-wrap">${esc(text)}</div></div>`:"";
+  const body=sc?`<div style="margin-top:18px;padding:24px 28px;background:#faf5ea;border-left:3px solid #d2b98b;border-radius:2px 10px 10px 2px;font-size:19px;line-height:1.95;color:#3a2f22;white-space:pre-wrap">${esc(x.content||"")}</div>${sec("말씀을 통해 깨달은 점",x.lesson)}${sec("삶에 적용할 점",x.application)}${sec("기도",x.prayer)}`:`<div style="margin-top:18px;font-size:19px;line-height:1.95;color:#37312b;white-space:pre-wrap">${esc(x.content||"")}</div>`;
+  const headLeft=cl?[x.category,x.book,x.tags?`교수: ${x.tags}`:""].filter(Boolean).join(" · "):`${x.category}${r?" · "+r:""}`;
+  return `<div style="width:1080px;box-sizing:border-box;padding:36px 92px 22px;background:#ffffff;font-family:${SERIF};color:#241f1a">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-family:${SANS};font-size:12px;letter-spacing:.14em;font-weight:700;color:#a5824d"><span>${esc(headLeft)}${x.fav?" · ★":""}</span><span style="color:#9d948a;font-weight:500;letter-spacing:.12em">${esc(dateDot(x.date))}</span></div>
+    <h2 style="margin:12px 0 0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em">${esc(x.title||"제목 없음")}</h2>
+    <div style="margin-top:14px;height:1px;background:#e8dfd2"></div>
     ${body}
-    ${tagRow(x.tags,"#8a7355","#f1ebdf")}
-    <div style="margin-top:36px;display:flex;justify-content:space-between;font-family:${SANS};font-size:10.5px;letter-spacing:.26em;color:#b3a897"><span>문장수집.</span><span>${i} / ${total}</span></div>
+    ${cl?"":tagRow(x.tags,"#8a7355","#f1ebdf")}
+    <div style="margin-top:18px;display:flex;justify-content:space-between;font-family:${SANS};font-size:10.5px;letter-spacing:.26em;color:#b3a897"><span>문장수집.</span><span>${i} / ${total}</span></div>
   </div>`
 }
 
@@ -376,11 +380,19 @@ async function exportPDFList(list,fileName,busyMsg,doneMsg,btn){
     await fReady();
     const {jsPDF}=window.jspdf;
     const pdf=new jsPDF({unit:"mm",format:"a4",compress:true});
-    const M=15,gap=4,pageW=210,pageH=297,W=pageW-M*2,limit=pageH-M;
+    const M=15,gap=2,pageW=210,pageH=297,W=pageW-M*2,limit=pageH-M;
     let y=M;
     const order=cats.slice();
     list.forEach(x=>{if(order.indexOf(x.category)<0)order.push(x.category)});
     const groups=order.map(c=>({cat:c,items:list.filter(x=>x.category===c).sort((a,b)=>{const d=String(a.date||"").localeCompare(String(b.date||""));if(d)return d;const ta=Date.parse(a.created_at||"")||0,tb=Date.parse(b.created_at||"")||0;if(ta!==tb)return ta-tb;return String(a.id||"").localeCompare(String(b.id||""))})})).filter(g=>g.items.length);
+    const hasDarkInk=(c,y0,h)=>{
+      try{
+        const ctx=c.getContext("2d",{willReadFrequently:true});
+        const data=ctx.getImageData(0,y0,c.width,h).data;
+        for(let i=0;i<data.length;i+=16){if(data[i]<165||data[i+1]<160||data[i+2]<150)return true}
+        return false;
+      }catch(e){return true}
+    };
     const findSafeCut=(c,start,maxPx)=>{
       if(start+maxPx>=c.height)return maxPx;
       try{
@@ -412,6 +424,7 @@ async function exportPDFList(list,fileName,busyMsg,doneMsg,btn){
         startPage=pdf.getCurrentPageInfo().pageNumber;
         let left=canvas.height,taken=0;
         while(left>0){
+          if(left*wmm/canvas.width<=14&&!hasDarkInk(canvas,taken,left))break;
           if(limit-y<15){pdf.addPage();y=M}
           const avail=Math.max(15,limit-y);
           const maxPx=Math.min(left,Math.max(1,Math.floor(avail*canvas.width/wmm)));
