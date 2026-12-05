@@ -21,6 +21,7 @@ input,textarea,select{width:100%;background:var(--field);border:1px solid var(--
 .cardtext{color:var(--muted);font-size:12.5px;line-height:1.7;margin-top:4px}.cardlesson{color:var(--accent);font-size:12.5px;line-height:1.7;margin-top:4px}.scripturehead{margin:16px 0 2px;font-size:15px;letter-spacing:.04em;color:var(--accent)}.dsec{margin:16px 0 0;padding-top:13px;border-top:1px solid var(--line)}.dlabel{margin:0 0 6px;font-size:12px;letter-spacing:.1em;color:var(--accent)}.dvalue{font-size:14px}
 .sitefoot{text-align:center;margin:34px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.14em;color:var(--muted);opacity:.75}
 .entrywrap{margin:10px 0}.entrywrap .entry{margin:0}.entrytools{display:flex;gap:6px;justify-content:flex-end;margin:6px 2px 0}.minibtn{font-family:"Noto Sans KR",sans-serif;font-size:11px;letter-spacing:.05em;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:5px 10px}.minibtn:hover{border-color:var(--accent);color:var(--accent)}.btn:disabled{opacity:.55;cursor:default}.card h3{margin:0 0 6px}
+.catrow{padding:7px 6px;border-radius:9px;transition:background .12s}.catrow.dragging{background:var(--accentbg);outline:1px solid var(--accent);opacity:.92}.draghandle{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-right:6px;border-radius:7px;background:var(--field);border:1px solid var(--line);color:var(--accent);cursor:grab;touch-action:none;user-select:none;font-size:15px}
 @media(max-width:560px){.wrap{padding:12px 11px 40px}.hero{padding:20px}.grid2{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:20px}.day{min-height:41px;padding:3px;font-size:12px}}
 @media(max-width:560px){.hero .spread{gap:7px}.hero .kicker{font-size:clamp(8.5px,2.5vw,10.5px);letter-spacing:.11em}.hero .small{font-size:clamp(8.5px,2.5vw,10.5px);letter-spacing:.055em;white-space:nowrap}.hero-main{gap:10px}.herohouse{width:clamp(84px,24vw,120px);margin-bottom:0}.hero .sub{font-size:13.5px;line-height:1.6}}
 </style>
@@ -58,8 +59,8 @@ input,textarea,select{width:100%;background:var(--field);border:1px solid var(--
 <div class="actions"><button class="btn primary" id="save">기록 저장</button><button class="btn" id="cancel">취소</button></div><div id="writemsg" class="small"></div></section>
 <section class="view" id="calendar"><div class="spread"><button class="btn" id="prev">←</button><h2 class="section-title" id="calname"></h2><button class="btn" id="next">→</button></div><div class="calendar small" style="text-align:center;margin-bottom:8px"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="calendar" id="calgrid"></div><h3 class="section-title" id="dayheading">날짜별 기록</h3><div id="dayentries"></div></section>
 <section class="view" id="library"><h2 class="section-title">나의 글 보관함</h2><input id="search" placeholder="제목, 내용, 태그 검색"><div class="actions" id="filters"></div><div class="spread" style="margin-top:12px"><span class="small" id="resultcount"></span><select id="sort" style="width:auto"><option value="new">최신순</option><option value="old">오래된순</option></select></div><div id="entries"></div></section>
-<section class="view" id="exportview"><h2 class="section-title">기록 내보내기</h2><div class="card"><p class="small">서재의 모든 글을 표지와 함께 한 권의 디자인 문서(PDF)로 내려받습니다. 글마다 종류에 맞는 디자인 카드로 사진(PNG)·PDF 저장도 보관함 카드나 글 상세 화면에서 바로 할 수 있어요.</p><div class="small" style="margin-top:6px">선택한 종류 PDF에 담을 글 종류를 골라 주세요. (여러 개 선택 가능)</div><div class="chips" id="exportcats"></div><div class="actions"><button class="btn primary" id="exportpdf">전체 글 PDF 내려받기</button><button class="btn" id="exportselected">선택한 종류 PDF 내려받기</button></div><div id="exportstatus" class="small" style="margin-top:8px"></div></div></section>
-<section class="view" id="settings"><h2 class="section-title">나의 서재 설정</h2><div class="card"><h3>색깔 테마</h3><div class="themes" id="themes"></div></div><div class="card" style="margin-top:12px"><h3>글 종류 관리</h3><div id="categories"></div><div id="courseEditor" class="hidden" style="margin-top:12px;padding:12px;background:var(--field);border:1px solid var(--line);border-radius:10px"><div class="spread" style="margin-bottom:8px"><strong style="font-size:13px;color:var(--accent)">수업명 편집</strong><button class="minibtn" id="closeCourseEditor">닫기</button></div><div id="courseList"></div><div class="row" style="margin-top:10px"><input id="newcourse" placeholder="새 수업명 (예: 지역사회서번트십)"><button class="btn primary" id="addcourse">추가</button></div></div><div class="row" style="margin-top:10px"><input id="newcategory" placeholder="새 글 종류"><button class="btn primary" id="addcategory">추가</button></div></div><div class="card" style="margin-top:12px"><h3>데이터 백업</h3><p class="small">서버에 저장된 글을 JSON 파일로 내려받거나 복원할 수 있습니다.</p><button class="btn" id="export">전체 글 백업 (.json)</button><label>백업 파일 복원</label><input id="importfile" type="file" accept=".json"></div></section>
+<section class="view" id="exportview"><h2 class="section-title">기록 내보내기</h2><div class="card"><p class="small">서재의 모든 글을 표지와 함께 한 권의 디자인 문서(PDF)로 내려받습니다. 글마다 종류에 맞는 디자인 카드로 사진(PNG)·PDF 저장도 보관함 카드나 글 상세 화면에서 바로 할 수 있어요.</p><div class="small" style="margin-top:6px">선택한 종류 PDF에 담을 글 종류를 골라 주세요. (여러 개 선택 가능)</div><div class="chips" id="exportcats"></div><div id="exportcoursewrap" class="hidden" style="margin-top:8px"><div class="small" style="margin-bottom:4px">수업요약에서 담을 수업을 골라 주세요.</div><div class="chips" id="exportcourses"></div></div><div class="actions"><button class="btn primary" id="exportpdf">전체 글 PDF 내려받기</button><button class="btn" id="exportselected">선택한 종류 PDF 내려받기</button></div><div id="exportstatus" class="small" style="margin-top:8px"></div></div></section>
+<section class="view" id="settings"><h2 class="section-title">나의 서재 설정</h2><div class="card"><h3>색깔 테마</h3><div class="themes" id="themes"></div></div><div class="card" style="margin-top:12px"><div class="spread" style="margin-bottom:8px"><h3 style="margin:0">글 종류 관리</h3><button class="btn" id="toggleReorder" style="padding:6px 11px;font-size:12px">순서 변경</button></div><div id="categories"></div><div id="courseEditor" class="hidden" style="margin-top:12px;padding:12px;background:var(--field);border:1px solid var(--line);border-radius:10px"><div class="spread" style="margin-bottom:8px"><strong style="font-size:13px;color:var(--accent)">수업명 편집</strong><button class="minibtn" id="closeCourseEditor">닫기</button></div><div id="courseList"></div><div class="row" style="margin-top:10px"><input id="newcourse" placeholder="새 수업명 (예: 지역사회서번트십)"><button class="btn primary" id="addcourse">추가</button></div></div><div class="row" style="margin-top:10px"><input id="newcategory" placeholder="새 글 종류"><button class="btn primary" id="addcategory">추가</button></div></div><div class="card" style="margin-top:12px"><h3>데이터 백업</h3><p class="small">서버에 저장된 글을 JSON 파일로 내려받거나 복원할 수 있습니다.</p><button class="btn" id="export">전체 글 백업 (.json)</button><label>백업 파일 복원</label><input id="importfile" type="file" accept=".json"></div></section>
 <section class="view" id="detail"><button class="btn" id="back">← 돌아가기</button><div class="card" style="margin-top:12px"><div class="spread"><span id="dcategory" class="tag"></span><span id="ddate" class="small"></span></div><h2 class="section-title" id="dtitle"></h2>
 <div id="dscrip" class="hidden">
 <div class="dsec"><h3 class="dlabel">작성 날짜</h3><div id="ddate2" class="dvalue"></div></div>
@@ -72,7 +73,7 @@ input,textarea,select{width:100%;background:var(--field);border:1px solid var(--
 <div id="dplain"><div id="dclassMeta" class="hidden" style="margin:6px 0 14px;padding:10px 12px;background:var(--field);border:1px solid var(--line);border-radius:10px"><div class="small" id="dclassInfo" style="color:var(--accent)"></div></div><div id="dbodyplain" class="serif-note"></div></div>
 <p id="dtags" class="small"></p><div class="actions"><button class="btn" id="favorite">☆ 즐겨찾기</button><button class="btn primary" id="savepng">사진(PNG) 저장</button><button class="btn" id="savepdf">PDF 저장</button><button class="btn" id="edit">수정</button><button class="btn danger" id="delete">삭제</button></div><div id="detailmsg" class="small" style="margin-top:10px"></div></div></section>
 </div>
-<footer class="sitefoot">v1.1.3</footer>
+<footer class="sitefoot">v1.1.4</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -84,7 +85,7 @@ const SUPABASE_ANON_KEY="sb_publishable_sCKXZSpSLmhFJenXBQujgA_sGcg-1a6";
 const configured=SUPABASE_URL.startsWith("https://")&&!SUPABASE_ANON_KEY.startsWith("YOUR_");
 const $=id=>document.getElementById(id),today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 const themes={walnut:{bg:"#241b17",panel:"#30251f",panel2:"#3b2d25",line:"#594638",text:"#f0e2ce",muted:"#c6b39d",accent:"#c6a783",accentbg:"#49372c",onaccent:"#211811",danger:"#d99a8e",field:"#211915",fieldline:"#65503f","hero-from":"#3a2b23","hero-to":"#2d211b",ring:"#c6a78333"},rose:{bg:"#261b20",panel:"#35252c",panel2:"#443039",line:"#63434f",text:"#f3dde4",muted:"#d0aeb9",accent:"#d5a1b2",accentbg:"#503641",onaccent:"#2a1a20",danger:"#e5a1b1",field:"#23181d",fieldline:"#6f4d59","hero-from":"#432f37","hero-to":"#32232a",ring:"#d5a1b233"},forest:{bg:"#1d2822",panel:"#26352d",panel2:"#34463a",line:"#49604e",text:"#e0e9dc",muted:"#b5c5b2",accent:"#a6c3a7",accentbg:"#354a3c",onaccent:"#17211b",danger:"#d8a79a",field:"#1a231e",fieldline:"#56705c","hero-from":"#2f4237","hero-to":"#22302a",ring:"#a6c3a733"},midnight:{bg:"#1d2631",panel:"#26313d",panel2:"#344252",line:"#485d73",text:"#dfe8f2",muted:"#b5c5d8",accent:"#a6bbd6",accentbg:"#35465a",onaccent:"#16202b",danger:"#e0a6b0",field:"#19212b",fieldline:"#52698a","hero-from":"#33465c","hero-to":"#24303f",ring:"#a6bbd633"}};
-let sb=null,user=null,rows=[],cats=["일기","에세이","성경묵상","자료조사","수업요약"],courses=[],disabledCats=new Set(),theme="walnut",editing=null,selected=null,filter="전체",cal=new Date(),chosen=today(),courseEditorOpen=false;
+let sb=null,user=null,rows=[],cats=["일기","에세이","성경묵상","자료조사","수업요약"],courses=[],disabledCats=new Set(),theme="walnut",editing=null,selected=null,filter="전체",cal=new Date(),chosen=today(),courseEditorOpen=false,reorderMode=false;
 const say=(id,msg)=>{$(id).textContent=msg};
 const SCRIPTURE="성경묵상",LEGACY="말씀묵상",CLASS="수업요약",COURSE_PREFIX="__course__",OFF_PREFIX="__off__",BASE_CATS=new Set(["일기","에세이","성경묵상","자료조사","수업요약"]);
 const activeCats=()=>cats.filter(c=>!disabledCats.has(c));
@@ -130,7 +131,43 @@ $("prev").onclick=()=>{cal.setMonth(cal.getMonth()-1);renderCalendar()};$("next"
 function renderCourseEditor(){$("courseEditor").classList.toggle("hidden",!courseEditorOpen);if(!courseEditorOpen)return;$("courseList").innerHTML=courses.length?courses.map((c,i)=>`<div class="spread" style="padding:5px 0"><span>${esc(c)}</span><button class="minibtn" data-delcourse="${i}">삭제</button></div>`).join(""):'<div class="small">등록된 수업명이 없습니다. 아래에서 추가해 주세요.</div>';document.querySelectorAll("[data-delcourse]").forEach(b=>b.onclick=async()=>{let name=courses[+b.dataset.delcourse];if(!confirm(`'${name}' 수업을 목록에서 삭제할까요? (기존 글은 유지됩니다)`))return;await sb.from("entry_categories").delete().eq("user_id",user.id).eq("name",COURSE_PREFIX+name);courses=courses.filter(x=>x!==name);fillCourseOptions();renderCourseEditor()})}
 $("closeCourseEditor").onclick=()=>{courseEditorOpen=false;renderCourseEditor()};
 $("addcourse").onclick=async()=>{let name=$("newcourse").value.trim();if(!name||courses.includes(name))return alert("새롭고 유효한 수업명을 입력해 주세요.");let {error}=await sb.from("entry_categories").insert({user_id:user.id,name:COURSE_PREFIX+name,position:1000+courses.length});if(error)return alert(error.message);courses.push(name);$("newcourse").value="";fillCourseOptions();renderCourseEditor()};
-function renderSettings(){$("themes").innerHTML=[["walnut","월넛 브라운","#3a2b23","#2d211b"],["rose","빈티지 로즈","#432f37","#32232a"],["forest","포레스트 그린","#2f4237","#22302a"],["midnight","미드나잇 블루","#33465c","#24303f"]].map(([id,n,c,d])=>`<button class="theme-btn ${theme===id?"chosen":""}" data-theme="${id}" style="background:linear-gradient(145deg,${c},${d})"><strong>${n}</strong></button>`).join("");document.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>setTheme(b.dataset.theme));$("categories").innerHTML=cats.map((c,i)=>{const off=disabledCats.has(c),isBase=BASE_CATS.has(c);return `<div class="spread" style="padding:7px 0;gap:8px;${off?"opacity:.55":""}"><span>${esc(c)}${off?' <span class="small">(비활성)</span>':""}</span><span style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">${normCat(c)===CLASS?'<button class="btn" data-courses="1">수업편집</button>':""}<button class="btn" data-move="${i}:-1" ${i===0?"disabled":""} title="위로">↑</button><button class="btn" data-move="${i}:1" ${i===cats.length-1?"disabled":""} title="아래로">↓</button><button class="btn" data-rename="${i}">이름 변경</button>${isBase?`<button class="btn" data-toggle="${i}">${off?"활성화":"비활성화"}</button>`:`<button class="btn" data-remove="${i}">삭제</button>`}</span></div>`}).join("");document.querySelectorAll("[data-courses]").forEach(b=>b.onclick=()=>{courseEditorOpen=!courseEditorOpen;renderCourseEditor()});document.querySelectorAll("[data-move]").forEach(b=>b.onclick=async()=>{let [i,d]=b.dataset.move.split(":").map(Number),j=i+d;if(j<0||j>=cats.length)return;[cats[i],cats[j]]=[cats[j],cats[i]];for(let [pos,name] of cats.entries())await sb.from("entry_categories").upsert({user_id:user.id,name,position:pos},{onConflict:"user_id,name"});fillCategories();renderSettings()});document.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=async()=>{let c=cats[+b.dataset.toggle];if(disabledCats.has(c)){await sb.from("entry_categories").delete().eq("user_id",user.id).eq("name",OFF_PREFIX+c);disabledCats.delete(c)}else{if(activeCats().length<=1)return alert("최소 1개의 글 종류는 활성화되어 있어야 합니다.");await sb.from("entry_categories").upsert({user_id:user.id,name:OFF_PREFIX+c,position:2000},{onConflict:"user_id,name"});disabledCats.add(c);if(filter===c)filter="전체"}fillCategories();renderSettings()});document.querySelectorAll("[data-rename]").forEach(b=>b.onclick=async()=>{let i=+b.dataset.rename,n=prompt("새 분류 이름",cats[i]);if(!n||!n.trim()||cats.includes(n.trim()))return;let old=cats[i],name=n.trim();let {error}=await sb.from("entry_categories").update({name}).eq("user_id",user.id).eq("name",old);if(error)return alert(error.message);if(disabledCats.has(old)){await sb.from("entry_categories").update({name:OFF_PREFIX+name}).eq("user_id",user.id).eq("name",OFF_PREFIX+old);disabledCats.delete(old);disabledCats.add(name)}await sb.from("entries").update({category:name}).eq("user_id",user.id).eq("category",old);await load();renderSettings()});document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=async()=>{let old=cats[+b.dataset.remove];if(rows.some(x=>x.category===old))return alert("이 분류에 글이 있습니다. 글을 다른 분류로 옮긴 뒤 삭제해 주세요.");if(!confirm(old+" 분류를 삭제할까요?"))return;await sb.from("entry_categories").delete().eq("user_id",user.id).eq("name",old);cats=cats.filter(x=>x!==old);fillCategories();renderSettings()});renderCourseEditor()}
+$("toggleReorder").onclick=()=>{reorderMode=!reorderMode;renderSettings()};
+function bindCategoryDrag(){
+  const box=$("categories");if(!reorderMode||!box)return;
+  box.querySelectorAll(".draghandle").forEach(h=>{
+    h.onpointerdown=e=>{
+      e.preventDefault();
+      const row=h.closest(".catrow");if(!row)return;
+      row.classList.add("dragging");
+      const onMove=ev=>{
+        const y=ev.clientY;
+        const sibs=[...box.querySelectorAll(".catrow")].filter(r=>r!==row);
+        let placed=false;
+        for(const s of sibs){
+          const rect=s.getBoundingClientRect();
+          if(y<rect.top+rect.height/2){box.insertBefore(row,s);placed=true;break}
+        }
+        if(!placed)box.appendChild(row);
+      };
+      const onUp=async()=>{
+        window.removeEventListener("pointermove",onMove);
+        window.removeEventListener("pointerup",onUp);
+        window.removeEventListener("pointercancel",onUp);
+        row.classList.remove("dragging");
+        const next=[...box.querySelectorAll(".catrow")].map(r=>r.dataset.cat).filter(Boolean);
+        if(next.length===cats.length&&next.some((c,i)=>c!==cats[i])){
+          cats=next;
+          for(let [pos,name] of cats.entries())await sb.from("entry_categories").upsert({user_id:user.id,name,position:pos},{onConflict:"user_id,name"});
+          fillCategories();
+        }
+      };
+      window.addEventListener("pointermove",onMove);
+      window.addEventListener("pointerup",onUp);
+      window.addEventListener("pointercancel",onUp);
+    };
+  });
+}
+function renderSettings(){const rb=$("toggleReorder");if(rb){rb.textContent=reorderMode?"순서 변경 완료":"순서 변경";rb.classList.toggle("primary",reorderMode)}$("themes").innerHTML=[["walnut","월넛 브라운","#3a2b23","#2d211b"],["rose","빈티지 로즈","#432f37","#32232a"],["forest","포레스트 그린","#2f4237","#22302a"],["midnight","미드나잇 블루","#33465c","#24303f"]].map(([id,n,c,d])=>`<button class="theme-btn ${theme===id?"chosen":""}" data-theme="${id}" style="background:linear-gradient(145deg,${c},${d})"><strong>${n}</strong></button>`).join("");document.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>setTheme(b.dataset.theme));$("categories").innerHTML=cats.map((c,i)=>{const off=disabledCats.has(c),isBase=BASE_CATS.has(c);return `<div class="spread catrow" data-cat="${esc(c)}" style="${off?"opacity:.55":""}"><span style="display:flex;align-items:center">${reorderMode?'<span class="draghandle" title="끌어서 순서 변경">⠿</span>':""}${esc(c)}${off?' <span class="small">(비활성)</span>':""}</span><span style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">${reorderMode?'<span class="small">끌어서 이동</span>':`${normCat(c)===CLASS?'<button class="btn" data-courses="1">수업편집</button>':""}<button class="btn" data-rename="${i}">이름 변경</button>${isBase?`<button class="btn" data-toggle="${i}">${off?"활성화":"비활성화"}</button>`:`<button class="btn" data-remove="${i}">삭제</button>`}`}</span></div>`}).join("");bindCategoryDrag();document.querySelectorAll("[data-courses]").forEach(b=>b.onclick=()=>{courseEditorOpen=!courseEditorOpen;renderCourseEditor()});document.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=async()=>{let c=cats[+b.dataset.toggle];if(disabledCats.has(c)){await sb.from("entry_categories").delete().eq("user_id",user.id).eq("name",OFF_PREFIX+c);disabledCats.delete(c)}else{if(activeCats().length<=1)return alert("최소 1개의 글 종류는 활성화되어 있어야 합니다.");await sb.from("entry_categories").upsert({user_id:user.id,name:OFF_PREFIX+c,position:2000},{onConflict:"user_id,name"});disabledCats.add(c);if(filter===c)filter="전체"}fillCategories();renderSettings()});document.querySelectorAll("[data-rename]").forEach(b=>b.onclick=async()=>{let i=+b.dataset.rename,n=prompt("새 분류 이름",cats[i]);if(!n||!n.trim()||cats.includes(n.trim()))return;let old=cats[i],name=n.trim();let {error}=await sb.from("entry_categories").update({name}).eq("user_id",user.id).eq("name",old);if(error)return alert(error.message);if(disabledCats.has(old)){await sb.from("entry_categories").update({name:OFF_PREFIX+name}).eq("user_id",user.id).eq("name",OFF_PREFIX+old);disabledCats.delete(old);disabledCats.add(name)}await sb.from("entries").update({category:name}).eq("user_id",user.id).eq("category",old);await load();renderSettings()});document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=async()=>{let old=cats[+b.dataset.remove];if(rows.some(x=>x.category===old))return alert("이 분류에 글이 있습니다. 글을 다른 분류로 옮긴 뒤 삭제해 주세요.");if(!confirm(old+" 분류를 삭제할까요?"))return;await sb.from("entry_categories").delete().eq("user_id",user.id).eq("name",old);cats=cats.filter(x=>x!==old);fillCategories();renderSettings()});renderCourseEditor()}
 $("addcategory").onclick=async()=>{let name=$("newcategory").value.trim();if(!name||cats.includes(name))return alert("새롭고 유효한 분류 이름을 입력해 주세요.");let {error}=await sb.from("entry_categories").insert({user_id:user.id,name,position:cats.length});if(error)return alert(error.message);cats.push(name);$("newcategory").value="";fillCategories();renderSettings()};
 $("export").onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify({entries:rows,categories:cats},null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="문장수집_백업.json";a.click();URL.revokeObjectURL(u)};
 $("importfile").onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text()),a=obj.entries||obj;if(!Array.isArray(a))throw 0;for(let x of a){let {error}=await sb.from("entries").insert({user_id:user.id,category:x.category||"일기",title:x.title,content:x.content,entry_date:x.date||today(),tags:x.tags||"",book:x.book||null,reference:x.reference||"",lesson:x.lesson||"",application:x.application||"",prayer:x.prayer||"",favorite:!!x.fav});if(error)throw error}await load();alert("백업을 복원했습니다.")}catch(err){alert("복원에 실패했습니다: "+(err.message||"파일 형식을 확인해 주세요."))}e.target.value=""};
@@ -290,16 +327,20 @@ function coverBlock(list,layout){
     </div></div>`
 }
 
+function secLabel(g){
+  if(g.cat!==CLASS)return g.cat;
+  const cnames=[...new Set(g.items.map(x=>x.book).filter(Boolean))];
+  return cnames.length?(cnames.length===1?`${cnames[0]} 수업요약`:`${cnames[0]} 외 수업요약`):g.cat;
+}
 function sectionBlock(g,n){
-  const dates=g.items.map(x=>x.date).filter(Boolean).sort();
-  const span=dates.length?(dates[0]===dates[dates.length-1]?dateDot(dates[0]):dateDot(dates[0])+" – "+dateDot(dates[dates.length-1])):"";
+  const secTitle=secLabel(g);
+  const fsize=secTitle.length>8?"44px":"64px";
   return `<div style="width:1080px;box-sizing:border-box;padding:64px 92px 34px;background:#f9f4e9;font-family:${SERIF};color:#3a2b1c">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px">
       <div>
         <div style="font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.4em;color:#b09a76">SECTION ${String(n).padStart(2,"0")}</div>
-        <div style="font-size:64px;font-weight:700;letter-spacing:-.04em;line-height:1.2;margin-top:10px;color:#2f2113">${esc(g.cat)}</div>
+        <div style="font-size:${fsize};font-weight:700;letter-spacing:-.04em;line-height:1.2;margin-top:10px;color:#2f2113">${esc(secTitle)}</div>
       </div>
-      <div style="text-align:right;padding-bottom:10px"><div style="font-size:15px;color:#8b7350">${g.items.length}편</div><div style="font-family:${SANS};font-size:12px;color:#a08a6a;margin-top:4px">${esc(span)}</div></div>
     </div>
     <div style="margin-top:22px;height:2px;background:#d6c09a"></div>
   </div>`
@@ -310,7 +351,7 @@ function docBlock(x,i,total){
   const sec=(label,text)=>text?`<div style="margin-top:18px"><div style="font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.24em;color:#a5824d;margin-bottom:6px">${label}</div><div style="font-size:19px;line-height:1.95;color:#37312b;white-space:pre-wrap">${esc(text)}</div></div>`:"";
   const body=sc?`<div style="margin-top:18px;padding:24px 28px;background:#faf5ea;border-left:3px solid #d2b98b;border-radius:2px 10px 10px 2px;font-size:19px;line-height:1.95;color:#3a2f22;white-space:pre-wrap">${esc(x.content||"")}</div>${sec("말씀을 통해 깨달은 점",x.lesson)}${sec("삶에 적용할 점",x.application)}${sec("기도",x.prayer)}`:`<div style="margin-top:18px;font-size:19px;line-height:1.95;color:#37312b;white-space:pre-wrap">${esc(x.content||"")}</div>`;
   const header=cl
-    ?`<div style="font-family:${SANS};font-size:13px;letter-spacing:.12em;font-weight:700;color:#a5824d">${esc(x.book?`${x.book} 수업요약`:"수업요약")}${x.fav?" · ★":""}</div><div style="margin-top:4px;font-family:${SANS};font-size:12px;color:#9d948a;font-weight:500;letter-spacing:.1em">${esc(dateDot(x.date))}</div><h2 style="margin:10px 0 0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em">${esc(x.title||"제목 없음")}${x.tags?` <span style="font-size:21px;font-weight:500;color:#6f6458">- ${esc(x.tags)}</span>`:""}</h2>`
+    ?`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px"><h2 style="margin:0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em">${esc(x.title||"제목 없음")}${x.tags?` <span style="font-size:21px;font-weight:500;color:#6f6458">- ${esc(x.tags)}</span>`:""}${x.fav?" ★":""}</h2><span style="flex:none;font-family:${SANS};font-size:12px;color:#9d948a;font-weight:500;letter-spacing:.1em">${esc(dateDot(x.date))}</span></div>`
     :`<div style="display:flex;justify-content:space-between;align-items:center;font-family:${SANS};font-size:12px;letter-spacing:.16em;font-weight:700;color:#a5824d"><span>${esc(x.category)}${r?" · "+esc(r):""}${x.fav?" · ★":""}</span><span style="color:#9d948a;font-weight:500;letter-spacing:.12em">${esc(dateDot(x.date))}</span></div><h2 style="margin:12px 0 0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em">${esc(x.title||"제목 없음")}</h2>`;
   return `<div style="width:1080px;box-sizing:border-box;padding:36px 92px 22px;background:#ffffff;font-family:${SERIF};color:#241f1a">
     ${header}
@@ -366,13 +407,29 @@ async function exportEntry(id,kind,btn){
   finally{exporting=false;if(btn){btn.textContent=old;btn.disabled=false}}
 }
 
-let exportCats=new Set();
+let exportCats=new Set(),exportCourses=new Set();
+function getExportClassNames(){
+  return [...new Set([...courses,...rows.filter(isClass).map(x=>x.book).filter(Boolean)])];
+}
+function renderExportCourses(){
+  const wrap=$("exportcoursewrap"),box=$("exportcourses");
+  if(!wrap||!box)return;
+  const hasClass=[...exportCats].some(c=>normCat(c)===CLASS);
+  const names=getExportClassNames();
+  wrap.classList.toggle("hidden",!(hasClass&&names.length));
+  if(!(hasClass&&names.length))return;
+  exportCourses=new Set([...exportCourses].filter(n=>names.includes(n)));
+  if(names.length===1&&!exportCourses.size)exportCourses.add(names[0]);
+  box.innerHTML=names.map(n=>`<button type="button" class="chip ${exportCourses.has(n)?"on":""}" data-pickcourse="${esc(n)}" aria-pressed="${exportCourses.has(n)}">${esc(n)}</button>`).join("");
+  box.querySelectorAll("[data-pickcourse]").forEach(b=>b.onclick=()=>{const n=b.dataset.pickcourse;if(exportCourses.has(n))exportCourses.delete(n);else exportCourses.add(n);renderExportCourses();$("exportstatus").textContent=""});
+}
 function renderExportCats(){
   const list=activeCats();
   exportCats=new Set([...exportCats].filter(c=>list.includes(c)));
   const box=$("exportcats");if(!box)return;
   box.innerHTML=list.map(c=>`<button type="button" class="chip ${exportCats.has(c)?"on":""}" data-pick="${esc(c)}" aria-pressed="${exportCats.has(c)}">${esc(c)}</button>`).join("");
   box.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{const c=b.dataset.pick;if(exportCats.has(c))exportCats.delete(c);else exportCats.add(c);renderExportCats();$("exportstatus").textContent=""});
+  renderExportCourses();
 }
 
 async function exportPDFList(list,fileName,busyMsg,doneMsg,btn){
@@ -460,7 +517,7 @@ async function exportPDFList(list,fileName,busyMsg,doneMsg,btn){
       const head=sectionBlock(g,gi+1)+(g.items.length?docBlock(g.items[0],1,g.items.length):"");
       const first=await addBlock(`<div style="width:1080px;background:#ffffff">${head}</div>`,true);
       for(let i=1;i<g.items.length;i++) await addBlock(docBlock(g.items[i],i+1,g.items.length),false);
-      layout.push({cat:g.cat,n:g.items.length,start:first.start+1});
+      layout.push({cat:secLabel(g),n:g.items.length,start:first.start+1});
     }
     const coverCanvas=await renderNode(coverBlock(list,layout),EXPORT_WIDTH);
     pdf.insertPage(1);pdf.setPage(1);
@@ -486,9 +543,15 @@ async function exportSelectedPDF(){
   if(exporting){exStatus("이미 내보내는 중입니다. 잠시만 기다려 주세요.");return}
   const picked=cats.filter(c=>exportCats.has(c));
   if(!picked.length){const m="내보낼 글 종류를 하나 이상 선택해 주세요.";exStatus(m);alert(m);return}
-  const list=rows.filter(x=>picked.includes(x.category));
+  const hasClass=picked.some(c=>normCat(c)===CLASS),classNames=getExportClassNames();
+  let pickedCourses=[];
+  if(hasClass&&classNames.length){
+    pickedCourses=classNames.filter(n=>exportCourses.has(n));
+    if(!pickedCourses.length){const m="내보낼 수업명을 하나 이상 선택해 주세요.";exStatus(m);alert(m);return}
+  }
+  const list=rows.filter(x=>picked.includes(x.category)&&(!isClass(x)||!classNames.length||pickedCourses.includes(x.book)));
   const label=picked.length===1?picked[0]:`선택한 ${picked.length}종`;
-  if(!list.length){const m="선택한 종류에 내보낼 글이 없습니다.";exStatus(m);alert(m);return}
+  if(!list.length){const m="선택한 조건에 내보낼 글이 없습니다.";exStatus(m);alert(m);return}
   const fileName=picked.length===1?`${FILE_BASE}_${safeName(picked[0])}_${today()}.pdf`:`${FILE_BASE}_선택기록_${today()}.pdf`;
   await exportPDFList(list,fileName,`${label} ${list.length}건을 PDF로 만드는 중입니다… 글이 많으면 조금 걸려요.`,`${label} ${list.length}건을 PDF로 내려받았습니다.`,$("exportselected"));
 }
