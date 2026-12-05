@@ -71,7 +71,7 @@ input,textarea,select{width:100%;background:var(--field);border:1px solid var(--
 <div id="dplain"><div id="dclassMeta" class="hidden" style="margin:6px 0 14px;padding:10px 12px;background:var(--field);border:1px solid var(--line);border-radius:10px"><div class="small" id="dclassInfo" style="color:var(--accent)"></div></div><div id="dbodyplain" class="serif-note"></div></div>
 <p id="dtags" class="small"></p><div class="actions"><button class="btn" id="favorite">☆ 즐겨찾기</button><button class="btn primary" id="savepng">사진(PNG) 저장</button><button class="btn" id="savepdf">PDF 저장</button><button class="btn" id="edit">수정</button><button class="btn danger" id="delete">삭제</button></div><div id="detailmsg" class="small" style="margin-top:10px"></div></div></section>
 </div>
-<footer class="sitefoot">v1.1.0</footer>
+<footer class="sitefoot">v1.1.1</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -223,13 +223,14 @@ function researchCard(x){
 }
 
 function classCard(x){
-  const meta=[x.book?`수업명 · ${x.book}`:"",x.tags?`교수명 · ${x.tags}`:""].filter(Boolean).join("   |   ");
+  const head=x.book?`${x.book} 수업요약`:"수업요약";
+  const prof=x.tags?` <span style="font-size:24px;font-weight:500;color:#587a92">- ${esc(x.tags)}</span>`:"";
   return `<div style="width:1080px;background:#f6f8fa;font-family:${SERIF};color:#2f3a43">
     <div style="height:12px;background:linear-gradient(90deg,#3f6d8f,#7ba7bf)"></div>
     <div style="padding:72px 92px 54px">
-      <div style="display:flex;justify-content:space-between;align-items:center;font-family:${SANS};font-size:12px;font-weight:700;letter-spacing:.32em;color:#587a92"><span>CLASS NOTES · 수업요약</span><span style="letter-spacing:.14em;font-weight:500;color:#7d95a8">${esc(dateDot(x.date))}</span></div>
-      ${meta?`<div style="margin-top:16px;font-family:${SANS};font-size:15px;font-weight:700;color:#3f6d8f">${esc(meta)}</div>`:""}
-      <h1 style="margin:14px 0 0;font-size:42px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:#22303b">${esc(x.title||"제목 없음")}</h1>
+      <div style="font-family:${SANS};font-size:14px;font-weight:700;letter-spacing:.16em;color:#3f6d8f">${esc(head)}</div>
+      <div style="margin-top:6px;font-family:${SANS};font-size:13px;letter-spacing:.12em;font-weight:500;color:#7d95a8">${esc(dateDot(x.date))}</div>
+      <h1 style="margin:14px 0 0;font-size:40px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:#22303b">${esc(x.title||"제목 없음")}${prof}</h1>
       <div style="margin-top:20px;width:58px;height:3px;background:#3f6d8f"></div>
       <div style="margin-top:28px;padding:30px 34px;background:#ffffff;border:1px solid #dde6ec;border-left:4px solid #7ba7bf;border-radius:4px;font-family:${SANS};font-weight:400;font-size:19px;line-height:2;color:#2f3a43;white-space:pre-wrap">${esc(x.content||"")}</div>
       ${watermark("#dbe4ea","#8ea1ae")}
@@ -301,10 +302,11 @@ function docBlock(x,i,total){
   const sc=isScrip(x),cl=isClass(x),r=refText(x);
   const sec=(label,text)=>text?`<div style="margin-top:18px"><div style="font-family:${SANS};font-size:11.5px;font-weight:700;letter-spacing:.24em;color:#a5824d;margin-bottom:6px">${label}</div><div style="font-size:19px;line-height:1.95;color:#37312b;white-space:pre-wrap">${esc(text)}</div></div>`:"";
   const body=sc?`<div style="margin-top:18px;padding:24px 28px;background:#faf5ea;border-left:3px solid #d2b98b;border-radius:2px 10px 10px 2px;font-size:19px;line-height:1.95;color:#3a2f22;white-space:pre-wrap">${esc(x.content||"")}</div>${sec("말씀을 통해 깨달은 점",x.lesson)}${sec("삶에 적용할 점",x.application)}${sec("기도",x.prayer)}`:`<div style="margin-top:18px;font-size:19px;line-height:1.95;color:#37312b;white-space:pre-wrap">${esc(x.content||"")}</div>`;
-  const headLeft=cl?[x.category,x.book,x.tags?`교수: ${x.tags}`:""].filter(Boolean).join(" · "):`${x.category}${r?" · "+r:""}`;
+  const header=cl
+    ?`<div style="font-family:${SANS};font-size:13px;letter-spacing:.12em;font-weight:700;color:#a5824d">${esc(x.book?`${x.book} 수업요약`:"수업요약")}${x.fav?" · ★":""}</div><div style="margin-top:4px;font-family:${SANS};font-size:12px;color:#9d948a;font-weight:500;letter-spacing:.1em">${esc(dateDot(x.date))}</div><h2 style="margin:10px 0 0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em">${esc(x.title||"제목 없음")}${x.tags?` <span style="font-size:21px;font-weight:500;color:#6f6458">- ${esc(x.tags)}</span>`:""}</h2>`
+    :`<div style="display:flex;justify-content:space-between;align-items:center;font-family:${SANS};font-size:12px;letter-spacing:.16em;font-weight:700;color:#a5824d"><span>${esc(x.category)}${r?" · "+esc(r):""}${x.fav?" · ★":""}</span><span style="color:#9d948a;font-weight:500;letter-spacing:.12em">${esc(dateDot(x.date))}</span></div><h2 style="margin:12px 0 0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em">${esc(x.title||"제목 없음")}</h2>`;
   return `<div style="width:1080px;box-sizing:border-box;padding:36px 92px 22px;background:#ffffff;font-family:${SERIF};color:#241f1a">
-    <div style="display:flex;justify-content:space-between;align-items:center;font-family:${SANS};font-size:12px;letter-spacing:.14em;font-weight:700;color:#a5824d"><span>${esc(headLeft)}${x.fav?" · ★":""}</span><span style="color:#9d948a;font-weight:500;letter-spacing:.12em">${esc(dateDot(x.date))}</span></div>
-    <h2 style="margin:12px 0 0;font-size:32px;line-height:1.42;font-weight:700;letter-spacing:-.02em">${esc(x.title||"제목 없음")}</h2>
+    ${header}
     <div style="margin-top:14px;height:1px;background:#e8dfd2"></div>
     ${body}
     ${cl?"":tagRow(x.tags,"#8a7355","#f1ebdf")}
